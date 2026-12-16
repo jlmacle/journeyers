@@ -665,6 +665,8 @@ class GPSProcessState extends State<GPSProcess> {
                     key: const Key(
                       "gps-process-sessionfilenameonmobileplatforms-widget",
                     ),
+                    // to finish
+                    // provider: widget.provider,
                     isBlacklistingToBeOverridenTemporarily:
                         widget.isSessionDataBeingEdited,
                     isExistentFileNamePreLoaded:
@@ -674,7 +676,8 @@ class GPSProcessState extends State<GPSProcess> {
                         widget.fileNameWithoutExtensionWhenEdition,
                     onFileNameSubmittedProcessCallbackFunction: (value) =>
                         _setFileNameValue(value.trim()),
-                    parentCallbackFunctionToSaveDataAndMetadata: () async {
+                    // todo edition bool to add
+                    parentCallbackFunctionToSaveDataAndMetadata: (_) async {
                       await _saveGPSDataAndMetadata(context: context);
                     },
                     versatileParameter: widget.filePathWhenEdition,
@@ -683,7 +686,8 @@ class GPSProcessState extends State<GPSProcess> {
                 // Saving file for desktop platforms
                 : SessionFileNameOnDesktopPlatforms(
                     savebuttonText: "Click to save your data in TXT format",
-                    parentCallbackFunctionToSaveDataAndMetadata: () async {
+                    // todo edition bool to add
+                    parentCallbackFunctionToSaveDataAndMetadata: (_) async {
                       await _saveGPSDataAndMetadata(context: context);
                     },
                   ),

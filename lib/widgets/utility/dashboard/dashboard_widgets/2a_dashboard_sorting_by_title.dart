@@ -1,24 +1,24 @@
+import "package:journeyers/app_themes.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/debug_constants.dart";
 import "package:journeyers/l10n/localized_dashboard_strings.dart";
-import "package:journeyers/utils/generic/dashboard/session_sorting_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 
 /// {@category Utility widgets}
 /// {@category Dashboard}
 /// A widget handling the sorting by title of session data.
 class DashboardSortingByTitle extends StatefulWidget {
-  /// List containing the filtered sessions to sort.
-  final List<dynamic>? sessionsMetadataFilteredToSort;
 
-  /// Callback function used to refresh the sessions displayed.
-  final VoidCallback dashboardCallbackFunctionToRefreshTheSessionsList;
+  /// The [SessionMetadataProvider] instance for the dashboard.
+  final SessionMetadataProvider<SessionMetadata> provider;
 
   const DashboardSortingByTitle({
     super.key,
-    required this.sessionsMetadataFilteredToSort,
-    required this.dashboardCallbackFunctionToRefreshTheSessionsList,
+    required this.provider,
   });
 
   @override
@@ -27,16 +27,9 @@ class DashboardSortingByTitle extends StatefulWidget {
 }
 
 class _DashboardSortingByTitleState extends State<DashboardSortingByTitle> {
-  // Random alphabetical order by default
-  bool _isAscendingTitle = false;
 
-  // Method used to sort session data by title
-  Future<void> _sortSessionsByTitle() async {
-    await sortDashboardSessionsByTitle(
-      list: widget.sessionsMetadataFilteredToSort!,
-      byAscendingTitle: _isAscendingTitle,
-    );
-  }
+  // sorting
+  bool? isSortedAtoZ;
 
   @override
   void initState() {
@@ -55,26 +48,51 @@ class _DashboardSortingByTitleState extends State<DashboardSortingByTitle> {
       // To have the change voiced when the re-build occurs
       liveRegion: true,
       label:
-          "${lds.sortByTitleLabel} (${_isAscendingTitle ? "Z to A" : "A to Z"})",
-      child: TextButton.icon(
-        onPressed: () async {
-          _isAscendingTitle = !_isAscendingTitle;
-          // Updating the widget UI
-          setState(() {});
+          "${lds.sortByTitleLabel} (${(isSortedAtoZ?? true) ? "A to Z" : "Z to A" })",
+      // child: TextButton.icon(
+      //   onPressed: () async {
+      //     _isAscendingTitle = !_isAscendingTitle;
+      //     // Updating the widget UI
+      //     setState(() {});
 
-          // Sorting
-          await _sortSessionsByTitle();
-          // Updating the sessions list UI
-          widget.dashboardCallbackFunctionToRefreshTheSessionsList();
-        },
-        icon: const Icon(Icons.sort_by_alpha, semanticLabel: "", color: Colors.black),
-        label: Text(
-          semanticsLabel: "",
-          "${lds.sortByTitleLabel} (${_isAscendingTitle ? "Z to A" : "A to Z"})",
-          // TODO: style to externalize
-          style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16),
-        ),
-      ),
+      //     // Sorting
+      //     // await _sortSessionsByTitle();
+      //     if (widget.dashboardContext == DashboardUtils.caContext) {
+      //       await providerCA.updateSortAtoZAndNotifyListeners(isSortedAtoZ: !_isAscendingTitle);
+      //     } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
+      //       // providerGPS
+      //     }
+
+
+      //     // Updating the sessions list UI
+      //     widget.dashboardCallbackFunctionToRefreshTheSessionsList();
+      //   },
+      //   icon: const Icon(Icons.sort_by_alpha, semanticLabel: "", color: Colors.black),
+      //   label: Text(
+      //     semanticsLabel: "",
+      //     "${lds.sortByTitleLabel} (${_isAscendingTitle ? "Z to A" : "A to Z"})",
+      //     // TODO: style to externalize
+      //     style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16),
+      //   ),
+      // ),
+    
+      child: TextButton.icon (
+                onPressed: () async { 
+                  await widget.provider.updateSortAtoZAndNotifyListeners(isSortedAtoZ: (isSortedAtoZ?? true)); 
+                  setState(() {
+                    isSortedAtoZ = !(isSortedAtoZ?? true);
+                  });                    
+                }, 
+                icon: const Icon(Icons.sort_by_alpha, semanticLabel: "", color: black),
+                label: Text(
+                  semanticsLabel: "",
+                  "${lds.sortByTitleLabel} (${(isSortedAtoZ?? true) ? "A to Z" : "Z to A" })",
+                  style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16, color: black),
+                ),
+              )
+              
+    
+    
     );
   }
 }

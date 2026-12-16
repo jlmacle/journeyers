@@ -1,5 +1,9 @@
 import "dart:io";
 
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/app_themes.dart";
@@ -10,42 +14,28 @@ import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2c_dashboard_filtering_by_keywords.dart";
+import "package:provider/provider.dart";
 
 /// {@category Utility widgets}
 /// {@category Dashboard}
 /// A widget handling bulk deletion of session data.
 class DashboardDeletionByBulk extends StatefulWidget {
-  /// The context of the dashboard (context analyses or group problem-solving sessions).
-  final String dashboardContext;
+
+  /// The [SessionMetadataProvider] instance for the dashboard.
+  /// Nullable to remove
+  final SessionMetadataProvider<SessionMetadata>? provider;
 
   /// Boolean used to store if some sessions are selected for deletion.
   final bool areSessionsForDeletion;
 
-  /// List containing all available session metadata.
-  final List<dynamic>? sessionsMetadataAll;
-
-  /// List containing all filtered session metadata.
-  final List<dynamic>? sessionsMetadataFiltered;
-
   /// List containing the sessions selected for deletion metadata.
   final List<dynamic>? sessionsMetadataSelectedForDeletion;
 
-  /// Callback function used to refresh the sessions displayed.
-  final VoidCallback dashboardCallbackFunctionToRefreshTheSessionsList;
-
-  /// Global key for DashboardFilteringByKeywordsState.
-  final GlobalKey<DashboardFilteringByKeywordsState>
-  dashboardFilteringByKeywordsKey;
-
   const DashboardDeletionByBulk({
     super.key,
-    required this.dashboardContext,
+    required this.provider,
     required this.areSessionsForDeletion,
-    required this.sessionsMetadataAll,
-    required this.sessionsMetadataFiltered,
-    required this.dashboardCallbackFunctionToRefreshTheSessionsList,
     required this.sessionsMetadataSelectedForDeletion,
-    required this.dashboardFilteringByKeywordsKey,
   });
 
   @override
@@ -54,6 +44,7 @@ class DashboardDeletionByBulk extends StatefulWidget {
 }
 
 class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
+
   // ─── BULK DELETION OF SESSION DATA ───────────────────────────────────────
   // Method used to delete several session data
   Future<void> _sessionsMetadataSelectedDelete() async {
@@ -65,45 +56,9 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
       widget.sessionsMetadataSelectedForDeletion!,
     );
 
-    for (String filePath in filesToDeleteMetadata) {
-      // Removing the file
-      await fu.deleteFile(filePath);
-
-      // Removing the metadata from the stored metadata
-      await du.deleteSpecificSessionMetadata(
-        typeOfDashboardContext: widget.dashboardContext,
-        filePathRelatedToDataToDelete: filePath,
-      );
-    }
-
-    // Updating the filtered sessions list
-    widget.sessionsMetadataFiltered?.removeWhere(
-      (session) =>
-          filesToDeleteMetadata.contains(session[DashboardUtils.keyFilePath]),
-    );
-
-    // Updating the sessionsMetadataAll list
-    widget.sessionsMetadataAll?.removeWhere(
-      (session) =>
-          filesToDeleteMetadata.contains(session[DashboardUtils.keyFilePath]),
-    );
-
-    logt(
-      "DashboardDeletionByBulk: _sessionsMetadataSelectedDelete: after deletion:  widget.sessionsMetadataAll",
-      widget.sessionsMetadataAll,
-    );
-
-    // Clearing the list of the selected sessions
-    widget.sessionsMetadataSelectedForDeletion!.clear();
-
-    // Updating the keywords list
-    await widget.dashboardFilteringByKeywordsKey.currentState
-        ?.keywordsRefreshAfterSessionDeletion();
-
-    // Re-applying the keywords filtering
-    await widget.dashboardFilteringByKeywordsKey.currentState
-        ?.keywordsApplyFiltering();
-
+    print("file paths?: filesToDeleteMetadata: $filesToDeleteMetadata");
+    widget.provider!.removeSessionMetadataBulk(filesToDeleteMetadata);
+   
     // Displaying an informational message
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -114,34 +69,40 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     );
 
     // REFRESHING THE UI
-    logd(
-      "widget.sessionsMetadataAll!.isEmpty?: ${widget.sessionsMetadataAll!.isEmpty}",
-    );
-
+    
     // 1. IF NO SESSION DATA LEFT
     // Refreshing and applying resetWasSessionDataSavedStatus
-    if (widget.sessionsMetadataAll!.isEmpty) {
+    if (widget.provider!.completeMetadataList.isEmpty) {
+      var dashboardContext = "";
+      if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
+        dashboardContext = DashboardUtils.caContext;
+      }
+      else if (widget.provider is SessionMetadataProvider<SessionMetadataGPS>){
+        dashboardContext = DashboardUtils.gpsContext;
+      }
+      else {
+        throw Exception("DashboardDeletionByBulkState: _sessionsMetadataSelectedDelete: Unexpected type for widget.provider: ${widget.provider}");
+      }
+
       // resetWasSessionDataSavedStatus to false
       await rtdu.resetWasSessionDataSavedStatus(
-        context: widget.dashboardContext,
+        context: dashboardContext,
       );
 
       // refreshing the page, to re-start in the process page
-      if (widget.dashboardContext == DashboardUtils.caContext) {
+      if (dashboardContext == DashboardUtils.caContext) {
         caPageKey.currentState?.onAllSessionFilesDeleted();
-      } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
+      } else if (dashboardContext == DashboardUtils.gpsContext) {
         gpsPageKey.currentState?.gpsOnAllSessionsDataDeleted();
       } else {
-        pu.printd("Error: Unexpected context: ${widget.dashboardContext}");
+        pu.printd("Error: Unexpected context: ->${dashboardContext}<-");
       }
     }
     // 2. ELSE: SOME SESSION DATA LEFT AND TO REFRESH
     else {
-      // Updating the keywords UI
-      widget.dashboardFilteringByKeywordsKey.currentState?.setState(() {});
 
       // Updating the sessions list UI
-      widget.dashboardCallbackFunctionToRefreshTheSessionsList();
+      // widget.dashboardCallbackFunctionToRefreshTheSessionsList();
     }
 
     // Updating the file names list: _deleteSelectedSessions

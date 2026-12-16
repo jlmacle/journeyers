@@ -1,3 +1,5 @@
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/debug_constants.dart";
@@ -11,37 +13,14 @@ import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2c_dashbo
 /// {@category Dashboard}
 /// A widget handling sorting and filtering of session data.
 class DashboardSortingAndFilteringFeature extends StatefulWidget {
-  /// The context of the dashboard (context analyses or group problem-solving sessions).
-  final String dashboardContext;
 
-  /// List containing all available session metadata.
-  final List<dynamic>? sessionsMetadataAll;
-
-  /// List containing all filtered session metadata.
-  final List<dynamic>? sessionsMetadataFiltered;
-
-  /// List containing the keywords used by the sessions.
-  final List<String> keywordsAll;
-
-  /// List containing the selected keywords.
-  final List<String> keywordsSelected;
-
-  /// Callback function used to refresh the sessions displayed.
-  final VoidCallback parentCallbackFunctionToRefreshTheSessionsList;
-
-  /// Global key used to identify the widget handling the filtering by keywords.
-  final GlobalKey<DashboardFilteringByKeywordsState>
-  dashboardFilteringByKeywordsKey;
+  /// The [SessionMetadataProvider] instance for the dashboard.
+  /// Nullable to remove
+  final SessionMetadataProvider<SessionMetadata>? provider;
 
   const DashboardSortingAndFilteringFeature({
     super.key,
-    required this.dashboardContext,
-    required this.sessionsMetadataAll,
-    required this.sessionsMetadataFiltered,
-    required this.keywordsAll,
-    required this.keywordsSelected,
-    required this.parentCallbackFunctionToRefreshTheSessionsList,
-    required this.dashboardFilteringByKeywordsKey,
+    required this.provider,
   });
 
   @override
@@ -80,17 +59,11 @@ class _DashboardSortingAndFilteringFeatureState
                 children: [
                   // Sorting by title
                   DashboardSortingByTitle(
-                    sessionsMetadataFilteredToSort:
-                        widget.sessionsMetadataFiltered,
-                    dashboardCallbackFunctionToRefreshTheSessionsList:
-                        widget.parentCallbackFunctionToRefreshTheSessionsList,
+                    provider: widget.provider!,
                   ),
                   // Sorting by date
                   DashboardSortingByDate(
-                    sessionsMetadataFilteredToSort:
-                        widget.sessionsMetadataFiltered,
-                    dashboardCallbackFunctionToRefreshTheSessionsList:
-                        widget.parentCallbackFunctionToRefreshTheSessionsList,
+                    provider: widget.provider!,
                   ),
                 ],
               ),
@@ -111,13 +84,7 @@ class _DashboardSortingAndFilteringFeatureState
         ),
         // Filtering by keywords
         DashboardFilteringByKeywords(
-          key: widget.dashboardFilteringByKeywordsKey,
-          sessionsMetadataAll: widget.sessionsMetadataAll,
-          sessionsMetadataFiltered: widget.sessionsMetadataFiltered,
-          keywordsAll: widget.keywordsAll,
-          keywordsSelected: widget.keywordsSelected,
-          dashboardCallbackFunctionToRefreshTheSessionsList:
-              widget.parentCallbackFunctionToRefreshTheSessionsList,
+          provider: widget.provider,
         ),
       ],
     );

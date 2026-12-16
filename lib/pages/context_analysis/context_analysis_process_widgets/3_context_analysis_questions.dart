@@ -2,7 +2,10 @@ import "dart:collection";
 import "dart:core";
 import "dart:io";
 
-import "package:material_ui/material_ui.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+import "package:material_ui/material_ui.dart" hide DateUtils;
 
 import "package:gap/gap.dart";
 import "package:intl/intl.dart";
@@ -20,6 +23,7 @@ import "package:journeyers/pages/context_analysis/context_analysis_process_widge
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/dto_custom_checkbox_with_text_field.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/dto_custom_segmented_button_with_text_field.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/utils/generic/date/date_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/generic/text_fields/text_field_utils.dart";
@@ -27,10 +31,16 @@ import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
 import "package:journeyers/utils/project_specific/text_fields/text_field_utils.dart"
     as tfu_proj;
 import "package:journeyers/widgets/custom/text/custom_heading.dart";
+import "package:path/path.dart" as path;
+import "package:provider/provider.dart";
 
 /// {@category Context analysis}
 /// Form used in the context analysis.
-class CAForm extends StatefulWidget {
+class CAQuestions extends StatefulWidget {
+
+  /// The [SessionMetadataProvider] instance for the dashboard.
+  final SessionMetadataProvider<SessionMetadata>? provider;
+
   /// The DTO object related to the form.
   final DTOCAForm dtoCAForm;
 
@@ -41,18 +51,19 @@ class CAForm extends StatefulWidget {
   final ValueChanged<bool>
   parentCallbackFunctionToSetFocusabilityOfBottomBarItems;
 
-  const CAForm.fromDTO({
+  const CAQuestions.fromDTO({
     super.key,
+    required this.provider,
     required this.dtoCAForm,
     required this.parentCallbackFunctionToRefreshTheCAPage,
     required this.parentCallbackFunctionToSetFocusabilityOfBottomBarItems,
   });
 
   @override
-  State<CAForm> createState() => CAFormState();
+  State<CAQuestions> createState() => CAQuestionsState();
 }
 
-class CAFormState extends State<CAForm> {
+class CAQuestionsState extends State<CAQuestions> {
   // ─── DTO related data ───────────────────────────────────────
   DTOCAForm? _dtoCAForm;
 
@@ -182,7 +193,8 @@ class CAFormState extends State<CAForm> {
 
   // Used in CAProcess.
   // Method used to store the form data to CSV, and the session metadata in a file.
-  Future<void> saveDataAndMetadata() async {
+  Future<void> saveDataAndMetadata(bool isSessionDataBeingEdited) async {
+
     // Updating analysis title, keywords, and file name
     _analysisTitle = (caProcessKey.currentState!.analysisTitle.trim() == "")
         ? AppLocalizations.of(context)?.ca_unfilled_analysis_title ??
@@ -191,6 +203,40 @@ class CAFormState extends State<CAForm> {
     _keywords = caProcessKey.currentState!.analysisKeywords;
     _analysisLinkToExternalNotes = caProcessKey.currentState!.analysisLinkToExternalNotes;
     _fileName = caProcessKey.currentState!.analysisFileName;
+
+    // 1. Session metadata building
+    // Date
+    var now = DateTime.now();
+    var languageCode = (Localizations.localeOf(context)).languageCode;
+    //.add_jm() to add this hour:minutes format: 5:08 PM
+    var formatter = DateFormat.yMMMMd(languageCode).add_jm();
+    var formattedDate = formatter.format(now);
+
+    var applicationFolderPath = await rtdu.getApplicationFolderPath();
+    var filePathWithExtension = path.join(
+          applicationFolderPath!,
+          "${_fileName}.${TextFieldUtils.extensionCSV}",
+        );
+
+    var sessionMetadata = SessionMetadataCA
+    (
+      title: _analysisTitle, 
+      titleLowerCase: _analysisTitle.toLowerCase(), 
+      keywords: _keywords, 
+      // sanitizeDate to fix non-space characters issues
+      date: DateUtils.sanitizeDate(formattedDate), 
+      dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
+      linkToExternalNotes: _analysisLinkToExternalNotes, 
+      filePath: filePathWithExtension      
+    );
+
+    // 2. Previous file removal if edition
+    if (isSessionDataBeingEdited){
+      widget.provider!.removeSessionMetadataWithFilePath(filePathWithExtension);  
+    }
+
+    // 3. Adding the metadata and storage
+    await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
 
     // Building the data structure
     final LinkedHashMap<String, Object> enteredData = await _dtoCAForm!
@@ -255,15 +301,27 @@ class CAFormState extends State<CAForm> {
       var formatter = DateFormat.yMMMMd(languageCode).add_jm();
       var formattedDate = formatter.format(now);
 
-      await du.saveDashboardMetadata(
-        context: context,
-        typeOfDashboardContext: DashboardUtils.caContext,
-        title: _analysisTitle,
-        keywords: _keywords.toList(),
-        formattedDate: formattedDate,
-        linkToExternalNotes: _analysisLinkToExternalNotes,
-        filePath: pathToCSVFile,
-      );
+      SessionMetadataCA sessionMetadata
+          = SessionMetadataCA(
+            title: _analysisTitle, 
+            titleLowerCase: _analysisTitle.toLowerCase(), 
+            keywords: _keywords, 
+            date: formattedDate, 
+            dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
+            linkToExternalNotes: _analysisLinkToExternalNotes, 
+            filePath: pathToCSVFile
+          );
+      await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
+
+      // await du.saveDashboardMetadata(
+      //   context: context,
+      //   typeOfDashboardContext: DashboardUtils.caContext,
+      //   title: _analysisTitle,
+      //   keywords: _keywords.toList(),
+      //   formattedDate: formattedDate,
+      //   linkToExternalNotes: _analysisLinkToExternalNotes,
+      //   filePath: pathToCSVFile,
+      // );
       await rtdu.saveWasSessionDataSaved(
         wasDataSaved: true,
         context: DashboardUtils.caContext,

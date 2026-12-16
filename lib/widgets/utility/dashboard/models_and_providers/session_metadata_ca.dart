@@ -8,9 +8,9 @@ part "session_metadata_ca.g.dart";
 class SessionMetadataCA implements SessionMetadata
 {
   // Stored metadata
-  final String title;
-  final String titleLowerCase;
-  final Set<String> keywords;
+  String title;
+  String titleLowerCase;
+  Set<String> keywords;
   final String date;
   final String dateISO8601;
   final String? linkToExternalNotes;
@@ -32,12 +32,25 @@ class SessionMetadataCA implements SessionMetadata
 
   // setters
   @override
-  set keywords(Set<String> keywords){
-    this.keywords = keywords;
+  void setKeywords(Set<String> value){
+    keywords = value;
   }
   @override
-  set title(String title){
-    this.title = title;
+  void setTitle(String value){
+    title = value;
+    titleLowerCase = value.toLowerCase();
   }
 
+  // toString
+  @override
+  String toString(){
+    return
+    "title: $title\n"
+    "titleLowerCase: $titleLowerCase\n"
+    "keywords: $keywords\n"
+    "date: $date\n"
+    "linkToExternalNotes: $linkToExternalNotes\n"
+    "filePath: $filePath"
+    ;
+  }
 }

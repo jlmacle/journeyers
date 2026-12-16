@@ -1,3 +1,6 @@
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+import "package:journeyers/widgets/utility/process/session_file_name_on_mobile_platforms.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/debug_constants.dart";
@@ -16,18 +19,18 @@ import "package:journeyers/widgets/utility/process/new_process_button.dart";
 /// {@category Group problem-solving}
 /// The root page for the group problem-solving sessions.
 /// The group problem-solving page embeds a DashboardPage widget and/or a GPSProcess widget.
-class GPSPage extends StatefulWidget 
+class GPSPageScreen extends StatefulWidget 
 {
-  const GPSPage
+  const GPSPageScreen
   ({
     super.key
   });
 
   @override
-  State<GPSPage> createState() => GPSPageState();
+  State<GPSPageScreen> createState() => GPSPageScreenState();
 }
 
-class GPSPageState extends State<GPSPage> 
+class GPSPageScreenState extends State<GPSPageScreen> 
 {
   // ─── EDITION related data ───────────────────────────────────────
   // Value for the title at edition time
@@ -43,6 +46,14 @@ class GPSPageState extends State<GPSPage>
 
   // if an edition is in progress
   bool _isSessionDataBeingEdited = false;
+
+  // ─── PROVIDER related data and methods ───────────────────────────────────────
+  late SessionMetadataProvider<SessionMetadataGPS> providerGPS;
+
+  Future<void> _loadData() async {
+    // Loading stored metadata list and keyword set building
+    await providerGPS.loadStoredMetadataListAndBuildKeywordSet();
+  }
 
   // ─── PREFERENCES related data and methods ───────────────────────────────────────
   bool _runtimeDataLoading = true;
@@ -129,7 +140,7 @@ class GPSPageState extends State<GPSPage>
   } 
 
   @override
-  void didUpdateWidget(covariant GPSPage oldWidget) {
+  void didUpdateWidget(covariant GPSPageScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widgetSequenceDebug) pu.printdLine();
@@ -192,7 +203,7 @@ class GPSPageState extends State<GPSPage>
                 DashboardPage
                 (
                   dashboardContext: DashboardUtils.gpsContext,
-                  dashboardFilteringByKeywordsKey: dashboardFilteringByKeywordsKeyGPS,
+                  provider: providerGPS,
                   onAllSessionFilesDeletedContextPageCallbackFunction: gpsOnAllSessionsDataDeleted,
                   // Code to clean
                   onRetrievedSessionDataBeforeEditionCallbackFunction: 

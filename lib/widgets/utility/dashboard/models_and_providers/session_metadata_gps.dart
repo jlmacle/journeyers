@@ -8,9 +8,9 @@ part "session_metadata_gps.g.dart";
 class SessionMetadataGPS implements SessionMetadata
 {
   // Stored metadata
-  final String title;
-  final String titleLowerCase;
-  final Set<String> keywords;
+  String title;
+  String titleLowerCase;
+  Set<String> keywords;
   final String date;
   final String dateISO8601;
   final String filePath;
@@ -30,12 +30,24 @@ class SessionMetadataGPS implements SessionMetadata
 
   // setters
   @override
-  set keywords(Set<String> keywords){
-    this.keywords = keywords;
+  void setKeywords(Set<String> value){
+    this.keywords = value;
   }
   @override
-  set title(String title){
-    this.title = title;
+  void setTitle(String value){
+    this.title = value;
+    this.titleLowerCase = value.toLowerCase();
   }
 
+  // toString
+  @override
+  String toString(){
+    return
+    "title: $title\n"
+    "titleLowerCase: $titleLowerCase\n"
+    "keywords: $keywords\n"
+    "date: $date\n"
+    "filePath: $filePath"
+    ;
+  }
 }

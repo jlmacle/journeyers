@@ -6,7 +6,6 @@ import "package:flutter/rendering.dart";
 
 import "package:path/path.dart" as path;
 
-import "package:journeyers/debug_constants.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/_context_analysis_form_misc_constants.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/dev/placeholder_functions.dart";
@@ -19,6 +18,7 @@ import "package:journeyers/utils/generic/text_fields/text_field_utils.dart";
 /// A text field that checks the entered value with different functions,
 /// and prevents the value from being submitted, in any of the functions returns true.
 class TextFieldSanitizedAndCheckedUsingABlackList extends StatefulWidget {
+ 
   /// A boolean used to override blacklist check temporarily
   /// (e.g. if a file name has been pre-loaded for a session data edition,
   /// to be able to save data using the same file name).
@@ -364,33 +364,31 @@ class _TextFieldSanitizedAndCheckedUsingABlackListState
 
     logtf("TextFieldSanitizedAndCheckedUsingABlackList: _onTextFieldValueSubmitted: onSubmitted: submitIsBlocked: $_submitIsBlocked and newValue: $newValue ");
 
+    
     // Data submission if not blocked
     if (!_submitIsBlocked) {
       // Deleting the existing file with the same file name if this is for an edition
       if (filePathWhenEdition != "") {
-        List<dynamic> sessionDataRetrieved = await du
-            .retrieveAllDashboardMetadata(
-              typeOfDashboardContext: widget.textFieldContext!,
-            );
+        
 
-        // Deleting the previous file
-        await deleteFile(filePath: filePathWhenEdition);
-        loge("TextFieldSanitizedAndCheckedUsingABlackList: _onTextFieldValueSubmitted: sessionDataRetrieved (before file deletion): $sessionDataRetrieved");
+        // // Deleting the previous file
+        // await deleteFile(filePath: filePathWhenEdition);
+        // loge("TextFieldSanitizedAndCheckedUsingABlackList: _onTextFieldValueSubmitted: sessionDataRetrieved (before file deletion): $sessionDataRetrieved");
 
-        // Deleting the metadata
-        sessionDataRetrieved.removeWhere(
-          (session) => (session[DashboardUtils.keyFilePath]).contains(
-            filePathWhenEdition,
-          ),
-        );
+        // // Deleting the metadata
+        // sessionDataRetrieved.removeWhere(
+        //   (session) => (session[DashboardUtils.keyFilePath]).contains(
+        //     filePathWhenEdition,
+        //   ),
+        // );
 
-        loge("TextFieldSanitizedAndCheckedUsingABlackList: _onTextFieldValueSubmitted: sessionDataRetrieved (after file deletion): $sessionDataRetrieved");
+        // loge("TextFieldSanitizedAndCheckedUsingABlackList: _onTextFieldValueSubmitted: sessionDataRetrieved (after file deletion): $sessionDataRetrieved");
 
-        // Saving the updated metadata
-        await du.saveAllSessionsMetadata(
-          typeOfDashboardContext: widget.textFieldContext!,
-          sessionsMetadataAll: sessionDataRetrieved,
-        );
+        // Saving the updated metadata // todo: to clean du.saveAllSessionsMetadata in custom code
+        // await du.saveAllSessionsMetadata(
+        //   typeOfDashboardContext: widget.textFieldContext!,
+        //   sessionsMetadataAll: sessionDataRetrieved,
+        // );        
       }
 
       // onTextFieldValueSubmittedCallbackFunction

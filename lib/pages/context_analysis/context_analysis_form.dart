@@ -2,6 +2,8 @@ import "dart:io";
 
 import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:gap/gap.dart";
@@ -13,7 +15,7 @@ import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/l10n/localized_ca_other_strings.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/1_context_analysis_title_declaration.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/2_context_analysis_keywords_declaration.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3_context_analysis_form.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3_context_analysis_questions.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/4_context_analysis_external_link.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/dto_ca_form.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
@@ -32,7 +34,10 @@ import "package:journeyers/widgets/utility/process/session_file_name_on_mobile_p
 // When an expansion tile is expanded, the bottom bar items are excluded from focus.
 // If the user reaches the "save data" button, the bottom bar items are restored as accessible to focus.
 // If the user tab navigates from the "save data" button toward the analysis title with a "shift+tab", the bottom bar items are excluded again from focus.
-class CAProcess extends StatefulWidget {
+class CAForm extends StatefulWidget {
+  /// The [SessionMetadataProvider] instance for the dashboard.
+  final SessionMetadataProvider<SessionMetadata>? provider;
+  
   /// A boolean used to state if an edition is in progress.
   final bool isSessionDataBeingEdited;
 
@@ -61,8 +66,9 @@ class CAProcess extends StatefulWidget {
   final ValueChanged<bool>
   caPageCallbackFunctionToSetFocusabilityOfBottomBarItems;
 
-  const CAProcess({
+  const CAForm({
     super.key,
+    required this.provider,
     this.isSessionDataBeingEdited = false,
     this.titleWhenEdition = "",
     this.keywordsWhenEdition = const {},
@@ -75,10 +81,10 @@ class CAProcess extends StatefulWidget {
   });
 
   @override
-  State<CAProcess> createState() => CAProcessState();
+  State<CAForm> createState() => CAFormState();
 }
 
-class CAProcessState extends State<CAProcess> {
+class CAFormState extends State<CAForm> {
   // ─── DTO related data ───────────────────────────────────────
   // The DTO for the CA form
   DTOCAForm? _dtoCAForm;
@@ -152,8 +158,8 @@ class CAProcessState extends State<CAProcess> {
   }
 
   // Method used to print the form data to CSV
-  Future<void> _saveDataAndMetadata() async {
-    await formKeyCA.currentState?.saveDataAndMetadata();
+  Future<void> _saveDataAndMetadata(bool isSessionDataBeingEdited) async {
+    await formKeyCA.currentState?.saveDataAndMetadata(isSessionDataBeingEdited);
   }
 
   // ─── FOCUS NODE related data and methods ───────────────────────────────────────
@@ -187,7 +193,7 @@ class CAProcessState extends State<CAProcess> {
   double _scrollbarThickness = 0;
 
   @override
-  void didUpdateWidget(covariant CAProcess oldWidget) {
+  void didUpdateWidget(covariant CAForm oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widgetSequenceDebug) pu.printdLine();
@@ -280,8 +286,9 @@ class CAProcessState extends State<CAProcess> {
                   const Gap(preAndPostLevel2DividerGap),
 
                   // CA Form
-                  CAForm.fromDTO(
+                  CAQuestions.fromDTO(
                     key: formKeyCA,
+                    provider: widget.provider!,
                     dtoCAForm: _dtoCAForm!,
                     parentCallbackFunctionToRefreshTheCAPage:
                         widget.caPageCallbackFunctionToRefreshThePage,
@@ -344,6 +351,7 @@ class CAProcessState extends State<CAProcess> {
                                   key: const Key(
                                     "ca-process-sessionfilenameonmobileplatforms-widget",
                                   ),
+                                  provider: widget.provider,
                                   isBlacklistingToBeOverridenTemporarily:
                                       widget.isSessionDataBeingEdited,
                                   isExistentFileNamePreLoaded:

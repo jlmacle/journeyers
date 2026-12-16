@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -33,7 +34,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   // 3. SORTING-RELATED PROPERTIES
   bool? _isSortedAtoZ; // sorting not kept as user preference, last edited first neither (todo)
   bool _isSortedNewestFirst = true; // sorting not kept as user preference, newest first at loading time
-  String? lastSortUsed;
+  String? _lastSortUsed;
   static const String sortedAtoZ = "SortedAtoZ";
   static const String sortedNewestFirst = "SortedNewestFirst";
 
@@ -63,6 +64,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
   // LOADING/SAVING
   Future<void> loadStoredMetadataListAndBuildKeywordSet() async {
+    logProperties("loadStoredMetadataListAndBuildKeywordSet", "in");
     var storedSessionMetadataList = storage.getItem(storageKey);
     if (storedSessionMetadataList != null) {
       final List<dynamic> decoded = jsonDecode(storedSessionMetadataList);
@@ -72,6 +74,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
       _filteredSortedMetadataList = _completeMetadataList;
       // complete keyword set building
       await buildKeywordsSet();
+      logProperties("loadStoredMetadataListAndBuildKeywordSet", "out");
     }
 
     notifyListeners();
@@ -120,6 +123,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   }
 
   Future<void> addOrUpdateSessionMetadata(T sessionMetadata) async {
+    logProperties("addOrUpdateSessionMetadata", "in");
     int index = completeMetadataList.indexWhere((md)=> md.filePath == sessionMetadata.filePath);
 
     // update
@@ -130,19 +134,23 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
       var previousKwsList = _pathKwsListBeforeNextOccurenceUpdate[sessionMetadata.filePath];
       // occurences and complete keywords list update for filter chips impact
-      await updateKeywordsOccurencesAndCompleteKeywordsSet(previousKwsSet: previousKwsList!, newKwsSet: sessionMetadata.keywords);
+      await updateKeywordsOccurencesAndCompleteKeywordsSet(previousKwsSet: previousKwsList ?? {}, newKwsSet: sessionMetadata.keywords);
       // storing kws for updateKeywordsOccurencesAndCompleteKeywordsSet previousKwsList param (if metadata edition)    
       _pathKwsListBeforeNextOccurenceUpdate[sessionMetadata.filePath] = sessionMetadata.keywords;
 
       // filtered/sorted list update
       await updateCompleteMetadataListFilteringAndApplyLastSort();
 
-      notifyListeners();    
+      notifyListeners();   
+
+      logProperties("addOrUpdateSessionMetadata", "out"); 
     }
     // addition
     else {
       await addSessionMetadata(sessionMetadata);
-    }    
+    }  
+
+    logProperties("addOrUpdateSessionMetadata", "out");  
   }
 
   Future<T> getSpecificSessionMetadata({required String filePath}) async{
@@ -154,7 +162,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   }
 
   Future<void> removeSessionMetadata(T sessionMetadata) async {
-    logProperties();
+    logProperties("removeSessionMetadata", "in");
     // current metadata list update
     completeMetadataList.removeWhere((md)=> md.filePath == sessionMetadata.filePath);
     await syncCurrentMetadataListStoredMetadataList();
@@ -174,7 +182,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   }
 
   Future<void> removeSessionMetadataWithFilePath(String filePath) async {
-    logProperties();
+    // logProperties("removeSessionMetadataWithFilePath","in");
     
     var sessionMetadata = await getSpecificSessionMetadata(filePath: filePath);
     await removeSessionMetadata(sessionMetadata);
@@ -189,8 +197,6 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
   // 2. CRUD DASHBOARD FILTERED/SORTED METADATA LIST
   Future<void> updateCompleteMetadataListFilteringAndApplyLastSort() async {
-    print("updateCompleteMetadataListFilteringAndApplyLastSort");
-    print("_filteredSortedMetadataList.length: ${_filteredSortedMetadataList.length}");
     // filtering from the complete list of metadata
     var selectedMetadata = _completeMetadataList.where(
                             (metadata) {
@@ -206,10 +212,9 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
                             } )
                             .toList();
     _filteredSortedMetadataList = selectedMetadata;
-    print("_filteredSortedMetadataList.length: ${_filteredSortedMetadataList.length}");  
-
+    
     // applying last sort
-    switch (lastSortUsed) {
+    switch (_lastSortUsed) {
       case null:
         // no sort used
         break;
@@ -224,7 +229,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   // 3. CRUD KEYWORDS
 
   Future<void> updateKeywordsOccurencesAndCompleteKeywordsSet({required Set<String> previousKwsSet, required Set<String> newKwsSet}) async{
-    print("updateKeywordsOccurencesAndSets");
+    // logProperties("updateKeywordsOccurencesAndSets", "in");
     await removeCommonKeywordsWithoutOccurencesImpact(previousKwsList: previousKwsSet, newKwsList:newKwsSet);
 
     await remainingPreviousKwsUpdateOccurenceDataAndSets(previousKwsList: previousKwsSet);
@@ -234,9 +239,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
     // Updating the filepaths/keywords mapping
 
-    print("keywordsOccurences: $keywordsOccurences");
-    print("keywordsOccurences: $selectedKeywordsSet");
-    print("");
+    logProperties("updateKeywordsOccurencesAndCompleteKeywordsSet", "out");
   }
 
   Future<void> removeCommonKeywordsWithoutOccurencesImpact({required Set<String> previousKwsList, required Set<String> newKwsList}) async{
@@ -254,7 +257,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   }
 
   Future<void> remainingPreviousKwsUpdateOccurenceDataAndSets({required Set<String> previousKwsList}) async {
-    print("processRemainingPreviousKws");
+    logProperties("remainingPreviousKwsUpdateOccurenceDataAndSets", "in");
     previousKwsList.forEach(
       (kw) {
         _keywordsOccurences[kw] = _keywordsOccurences[kw]! - 1;
@@ -268,8 +271,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
         }
       }
     );
-    print("_completeKeywordsSet: $_completeKeywordsSet");
-    print("_selectedKeywordsSet: $_selectedKeywordsSet");
+    logProperties("remainingPreviousKwsUpdateOccurenceDataAndSets", "out");
   }
 
   Future<void> remainingNewKwsUpdateOccurenceDataAndSets({required Set<String> newKwsList}) async {
@@ -291,38 +293,38 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   // 4. CRUD SORTS
   Future<void> updateSortAtoZAndNotifyListeners ({required bool isSortedAtoZ}) async
   {
-    print("updateSortAtoZAndNotifyListeners: isSortedAtoZ: $isSortedAtoZ");
+    // logProperties("updateSortAtoZAndNotifyListeners", "in");
     // sorting
     await _sortFilteredListByTitle(isSortedAtoZ: isSortedAtoZ);
     // updating lastSortUsed
-    lastSortUsed = sortedAtoZ;
+    _lastSortUsed = sortedAtoZ;
 
     notifyListeners();
   }
 
   Future<void> updateSortNewestFirstAndNotifyListeners ({required bool isSortedNewestFirst}) async
   {
-    print("updateSortAtoZAndNotifyListeners: isSortedAtoZ: $isSortedAtoZ");
+    // logProperties("updateSortAtoZAndNotifyListeners", "in");
     // sorting
     await _sortFilteredListByDate(isSortedNewestFirst: isSortedNewestFirst);
     // updating lastSortUsed
-    lastSortUsed = sortedNewestFirst;
+    _lastSortUsed = sortedNewestFirst;
     notifyListeners();
   }
 
   // 5. CRUD FILTERING
   Future<void> updateKeywordSelection(String kw) async{
-    print("toggleKeywordsSelection: kw: $kw");
+    pu.printd("toggleKeywordsSelection: kw: $kw");
     if (selectedKeywordsSet.contains(kw)) 
     {
-      print("$kw removed");
+      pu.printd("$kw removed");
       selectedKeywordsSet.remove(kw);
     }
     else {
-      print("$kw added");
+      pu.printd("$kw added");
       selectedKeywordsSet.add(kw);
     }
-    print("selectedKeywordsSet: $selectedKeywordsSet");
+    pu.printd("selectedKeywordsSet: $selectedKeywordsSet");
 
     // re-applying filtering
     await updateCompleteMetadataListFilteringAndApplyLastSort();
@@ -376,15 +378,15 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
         }
         catch(e, s)
         {
-          print("_sortFilteredListByDate: exception: $e: $s");      
+          pu.printd("_sortFilteredListByDate: exception: $e: $s");      
         }  
         return 0;    
       });
 
-    if (_filteredSortedMetadataList.isNotEmpty) print("Sorted by date:");
+    if (_filteredSortedMetadataList.isNotEmpty) pu.printd("Sorted by date:");
     for (var item in _filteredSortedMetadataList)
     {
-      print(item.dateISO8601);
+      pu.printd(item.dateISO8601);
     }
   }
 
@@ -400,7 +402,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
         }
         catch(e, s)
         {
-          print("_sortCompleteListNewestFirst: exception: $e: $s");      
+          pu.printd("_sortCompleteListNewestFirst: exception: $e: $s");      
         }  
         return 0;    
       });
@@ -408,12 +410,25 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
 
   // MISC.
-  void logProperties()
+  void logProperties(String label, String inOrOut)
   {
-    print("_currentMetadataList: $_completeMetadataList");
-    print("_filteredSortedMetadataList: $_filteredSortedMetadataList");
-    print("_currentKeywordsSet: $_completeKeywordsSet");
-    print("_selectedKeywordsSet: $_selectedKeywordsSet");
+    pu.printd("-----> $label");
+    pu.printd("--- $inOrOut");
+    pu.printd("_currentMetadataList:");
+    for (var item in _completeMetadataList){
+      pu.printd(item.toString());
+    }
+    pu.printd("_filteredSortedMetadataList:");
+    for (var item in _filteredSortedMetadataList){
+      pu.printd(item.toString());
+    }
+    pu.printd("_currentKeywordsSet: $_completeKeywordsSet");
+    pu.printd("_selectedKeywordsSet: $_selectedKeywordsSet");
+    pu.printd("_keywordsOccurences: $_keywordsOccurences");
+    pu.printd("_pathKwsListBeforeNextOccurenceUpdate: $_pathKwsListBeforeNextOccurenceUpdate");
+    pu.printd("_isSortedAtoZ: $_isSortedAtoZ");
+    pu.printd("_isSortedNewestFirst: $_isSortedNewestFirst");
+    pu.printd("_lastSortUsed: $_lastSortUsed");
   }
 
   }

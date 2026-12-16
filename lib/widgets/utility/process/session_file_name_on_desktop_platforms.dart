@@ -11,7 +11,7 @@ class SessionFileNameOnDesktopPlatforms extends StatefulWidget {
   final String savebuttonText;
 
   /// The callback function called when saving data.
-  final VoidCallback parentCallbackFunctionToSaveDataAndMetadata;
+  final ValueChanged<bool> parentCallbackFunctionToSaveDataAndMetadata;
 
   const SessionFileNameOnDesktopPlatforms({
     super.key,
@@ -30,7 +30,8 @@ class _SessionFileNameOnDesktopPlatformsState
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () {
-        widget.parentCallbackFunctionToSaveDataAndMetadata();
+        // todo edition bool for desktop
+        widget.parentCallbackFunctionToSaveDataAndMetadata(true);
       },
       child: Text(
         widget.savebuttonText,
