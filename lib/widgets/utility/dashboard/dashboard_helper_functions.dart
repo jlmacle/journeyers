@@ -1,5 +1,8 @@
 import "dart:convert";
 
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:path/path.dart" as path;
@@ -16,27 +19,29 @@ import "package:journeyers/utils/generic/testing/test_utils.dart";
 Future<void> retrieveCASessionData({
   required BuildContext context,
   required String dashboardContext,
+  required SessionMetadataCA sessionMetadata,
   required String filePathWhenEdition,
   required OnRetrievedSessionDataBeforeEditionCallbackFunctionType
   onRetrievedCASessionDataBeforeEditionCallbackFunction,
 }) async {
   // Getting the title
-  List<dynamic> sessionDataRetrieved = await du.retrieveAllDashboardMetadata(
-    typeOfDashboardContext: DashboardUtils.caContext,
-  );
-  var sessionToEdit =
-      sessionDataRetrieved
-              .where(
-                (session) =>
-                    session[DashboardUtils.keyFilePath] == filePathWhenEdition,
-              )
-              .first
-          as Map<String, dynamic>;
-  var titleWhenEdition = sessionToEdit[DashboardUtils.keyTitle];
-  List<String> keywordsWhenEdition =
-      (sessionToEdit[DashboardUtils.keyKeywords] as List).cast<String>();
+  // List<dynamic> sessionDataRetrieved = await du.retrieveAllDashboardMetadata(
+  //   typeOfDashboardContext: DashboardUtils.caContext,
+  // );
+  // var sessionToEdit =
+  //     sessionDataRetrieved
+  //             .where(
+  //               (session) =>
+  //                   session[DashboardUtils.keyFilePath] == filePathWhenEdition,
+  //             )
+  //             .first
+  //         as Map<String, dynamic>;
 
-  String linkToExternalNotesWhenEdition = sessionToEdit[DashboardUtils.keyExternalNotes];
+  var titleWhenEdition = sessionMetadata.title;
+  Set<String> keywordsWhenEdition =
+      (sessionMetadata.keywords as Set).cast<String>();
+
+  String linkToExternalNotesWhenEdition = sessionMetadata.linkToExternalNotes ?? "";
 
   // Getting the CSV content
   String fileNameWithExtension = path.basename(filePathWhenEdition);

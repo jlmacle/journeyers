@@ -253,6 +253,7 @@ class DashboardPageState extends State<DashboardPage> {
                 retrieveCASessionData(
                   context: context,
                   dashboardContext: DashboardUtils.caContext,
+                  sessionMetadata: sessionMetadata as SessionMetadataCA,
                   filePathWhenEdition: filePath,
                   onRetrievedCASessionDataBeforeEditionCallbackFunction: widget
                       .onRetrievedSessionDataBeforeEditionCallbackFunction,

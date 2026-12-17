@@ -330,6 +330,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                           // Starts the session data editing
                           retrieveCASessionData(
                             context: context,
+                            sessionMetadata: sessionMetadata as SessionMetadataCA,
                             dashboardContext: DashboardUtils.caContext,
                             filePathWhenEdition:
                                 sessionMetadata.filePath,
