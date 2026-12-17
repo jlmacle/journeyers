@@ -10,15 +10,15 @@ import "package:journeyers/l10n/localized_gps_strings.dart";
 import "package:journeyers/l10n/localized_participants_strings.dart";
 import "package:journeyers/l10n/localized_testing_strings.dart";
 import "package:journeyers/l10n/localized_utils_strings.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_page.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_process.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_page_screen.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_form.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/1_context_analysis_title_declaration.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/2_context_analysis_keywords_declaration.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3a_context_analysis_custom_checkbox_with_text_field_sanitized_and_padded.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3b_context_analysis_custom_segmented_button_with_text_field_sanitized_and_padded.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3c_context_analysis_custom_text_field_sanitized_and_padded.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/4_context_analysis_external_link.dart";
-import "package:journeyers/pages/group_problem_solving/group_problem_solving_page.dart";
+import "package:journeyers/pages/group_problem_solving/group_problem_solving_page_screen.dart";
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process.dart";
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/3_group_problem_solving_checklist.dart";
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/4_group_problem_solving_keywords_declaration.dart";
@@ -94,7 +94,7 @@ Future<void> caCheckNewProcessButtonFunctions(WidgetTester tester) async {
 
   // Verifying CAProcess displayed
   expect(
-    find.byType(CAProcess),
+    find.byType(CAForm),
     findsOneWidget,
     reason: "CAProcess should be visible after tapping NewProcessButton.",
   );
@@ -526,7 +526,7 @@ Future<void> caEditDataOnMobile({
   required WidgetTester tester,
   required String title,
   required List<String> kwsList,
-  required List<String> newKwsList,
+  required Set<String> newKwsSet,
   required List<bool> checkboxesValues,
   required List<bool> newCheckboxesValues,
   required List<String> checkboxesTextFieldValues,
@@ -622,7 +622,7 @@ Future<void> caEditDataOnMobile({
   var keywordsTextFieldFinder = find
       .byType(TextField, skipOffstage: false)
       .at(1);
-  for (var newKw in newKwsList) {
+  for (var newKw in newKwsSet) {
     await tester.enterText(keywordsTextFieldFinder, newKw);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
@@ -632,7 +632,7 @@ Future<void> caEditDataOnMobile({
   }
 
   // 2.d. VERIFYING THE NEW KEYWORDS PRESENT
-  for (var newKw in newKwsList) {
+  for (var newKw in newKwsSet) {
     expect(find.text(newKw), findsOne);
   }
 
@@ -2071,7 +2071,7 @@ Future<void> gpsFromHomePageToGPSPage(WidgetTester tester) async {
   await tester.pumpAndSettle();
 
   // Verifying the GPS page present
-  expect(find.byType(GPSPage), findsOne);
+  expect(find.byType(GPSPageScreen), findsOne);
 }
 
 // Method used to go from the GPS page to the CA page
@@ -2088,7 +2088,7 @@ Future<void> gpsFromGPSPageToCAPage(WidgetTester tester) async {
   // await tester.pump(const Duration(seconds: 5));
 
   // Verifying the CA page present
-  expect(find.byType(CAPage), findsOne);
+  expect(find.byType(CAPageScreen), findsOne);
 }
 
 // Method used to go from the home page to the GPS process page
@@ -2106,7 +2106,7 @@ Future<void> gpsFromHomePageToProcessPage(WidgetTester tester) async {
   await tester.pumpAndSettle();
 
   // Verifying the GPS page present
-  expect(find.byType(GPSPage), findsOne);
+  expect(find.byType(GPSPageScreen), findsOne);
 
   // ── STARTING A NEW GPS PROCESS ────────────────────────────────────
   // ───────────────────────────────────────────────────────────────────────────
@@ -2324,9 +2324,9 @@ Future<void> testTitleAndKeywords({
 Future<void> testKeywordsOnDashboardAndOnSession({
   required BuildContext context,
   required WidgetTester tester,
-  required List<String> kwsList,
+  required Set<String> kwsSet,
 }) async {
-  for (var kw in kwsList) {
+  for (var kw in kwsSet) {
     // one as input chip, one as keyword
     expect(find.textContaining(kw), findsNWidgets(2));
   }

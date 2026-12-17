@@ -43,6 +43,8 @@ class SessionMetadataGPS implements SessionMetadata
   @override
   String toString(){
     return
+    "\n"
+    "toString\n"
     "title: $title\n"
     "titleLowerCase: $titleLowerCase\n"
     "keywords: $keywords\n"
