@@ -18,9 +18,13 @@ class DashboardSortingAndFilteringFeature extends StatefulWidget {
   /// Nullable to remove
   final SessionMetadataProvider<SessionMetadata>? provider;
 
+  /// The context of the dashboard (context analyses or group problem-solving sessions).
+  final String dashboardContext;
+
   const DashboardSortingAndFilteringFeature({
     super.key,
     required this.provider,
+    required this.dashboardContext
   });
 
   @override
@@ -85,6 +89,8 @@ class _DashboardSortingAndFilteringFeatureState
         // Filtering by keywords
         DashboardFilteringByKeywords(
           provider: widget.provider,
+          /// The context of the dashboard (context analyses or group problem-solving sessions).
+          dashboardContext: widget.dashboardContext
         ),
       ],
     );

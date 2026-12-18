@@ -1,5 +1,7 @@
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -16,9 +18,13 @@ class DashboardFilteringByKeywords extends StatefulWidget {
   /// Nullable to remove
   final SessionMetadataProvider<SessionMetadata>? provider;
 
+  /// The context of the dashboard (context analyses or group problem-solving sessions).
+  final String dashboardContext;
+
   const DashboardFilteringByKeywords({
     super.key,
     required this.provider,
+    required this.dashboardContext
   });
 
   @override
@@ -29,9 +35,7 @@ class DashboardFilteringByKeywords extends StatefulWidget {
 class DashboardFilteringByKeywordsState
     extends State<DashboardFilteringByKeywords> {
       
-  // late SessionMetadataProvider<SessionMetadataCA> providerCA;
-  // late SessionMetadataProvider<SessionMetadataGPS> providerGPS;  
-
+  // 
   // Used in DashboardPage.
   // Method used to filter the session data by keywords.
   // Future<void> keywordsApplyFiltering() async {
@@ -62,15 +66,13 @@ class DashboardFilteringByKeywordsState
 
   // Method used to add/remove a keyword from the filtering criteria
   // Future<void> _keywordToggleSelection(String keyword) async {
-  //   var selectedKeywordsSet = providerCA.selectedKeywordsSet;
   //   if (selectedKeywordsSet.contains(keyword)) {
   //     selectedKeywordsSet.remove(keyword);
   //   } else {
   //     selectedKeywordsSet.add(keyword);
   //   }
 
-  //   providerCA.updateCompleteMetadataListFilteringAndApplyLastSort();
-
+  
   //   // if (widget.keywordsSelected.contains(keyword)) {
   //   //   widget.keywordsSelected.remove(keyword);
   //   // } else {
@@ -119,8 +121,7 @@ class DashboardFilteringByKeywordsState
     //   // listen: false is required in initState: listening here is not allowed.
       
     // } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-    //   // providerGPS = Provider.of<SessionMetadataProvider<SessionMetadataGPS>>(context, listen: false);
-    // }
+   // }
 
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardFilteringByKeywords");
@@ -129,19 +130,25 @@ class DashboardFilteringByKeywordsState
   @override
   Widget build(BuildContext context) {
 
-    final completeKeywordsSet = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.completeKeywordsSet.toSet());
+    final completeKeywordsSetCA = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.completeKeywordsSet.toSet());
+    final completeKeywordsSetGPS = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.completeKeywordsSet.toSet());
 
     return Padding(
       padding: const EdgeInsets.only(left: 12.0, right: 12, bottom: 12),
       child: Wrap(
         spacing: 8.0,
         children:
-        [
-          ...completeKeywordsSet.map(
+        [                   
+          ... (
+                widget.dashboardContext == DashboardUtils.caContext 
+                ? completeKeywordsSetCA
+                : completeKeywordsSetGPS
+              )          
+          .map(
               (
                 (kw) => _filterChipGenerator(kw, widget.provider!)
               )
-            ).toList(),
+            )         
         ]
 
 

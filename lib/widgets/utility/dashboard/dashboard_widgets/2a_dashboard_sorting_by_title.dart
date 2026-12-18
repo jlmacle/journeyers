@@ -58,9 +58,9 @@ class _DashboardSortingByTitleState extends State<DashboardSortingByTitle> {
       //     // Sorting
       //     // await _sortSessionsByTitle();
       //     if (widget.dashboardContext == DashboardUtils.caContext) {
-      //       await providerCA.updateSortAtoZAndNotifyListeners(isSortedAtoZ: !_isAscendingTitle);
+      
       //     } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-      //       // providerGPS
+      //     
       //     }
 
 

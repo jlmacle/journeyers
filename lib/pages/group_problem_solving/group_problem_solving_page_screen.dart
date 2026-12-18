@@ -1,6 +1,5 @@
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
-import "package:journeyers/widgets/utility/process/session_file_name_on_mobile_platforms.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/debug_constants.dart";
@@ -13,6 +12,7 @@ import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_page.dart";
 import "package:journeyers/widgets/utility/process/new_process_button.dart";
+import "package:provider/provider.dart";
 
 
 /// {@category Pages}
@@ -32,6 +32,8 @@ class GPSPageScreen extends StatefulWidget
 
 class GPSPageScreenState extends State<GPSPageScreen> 
 {
+  late SessionMetadataProvider<SessionMetadataGPS> provider;
+
   // ─── EDITION related data ───────────────────────────────────────
   // Value for the title at edition time
   String _titleWhenEdition = "";
@@ -47,12 +49,9 @@ class GPSPageScreenState extends State<GPSPageScreen>
   // if an edition is in progress
   bool _isSessionDataBeingEdited = false;
 
-  // ─── PROVIDER related data and methods ───────────────────────────────────────
-  late SessionMetadataProvider<SessionMetadataGPS> providerGPS;
-
   Future<void> _loadData() async {
     // Loading stored metadata list and keyword set building
-    await providerGPS.loadStoredMetadataListAndBuildKeywordSet();
+    await provider.loadStoredMetadataListAndBuildKeywordSet();
   }
 
   // ─── PREFERENCES related data and methods ───────────────────────────────────────
@@ -156,6 +155,12 @@ class GPSPageScreenState extends State<GPSPageScreen>
     if (widgetSequenceDebug) pu.printd("GPSPage");
     
     _getRuntimeData();
+
+    // Ref: listen: false is necessary to be able to call Provider.of inside [State.initState] 
+    provider = Provider.of<SessionMetadataProvider<SessionMetadataGPS>>(context, listen: false);
+
+    // loading the data (microtask to let the build finish before the notifyListeners call)
+    Future.microtask(_loadData);
   }  
 
   @override
@@ -177,7 +182,7 @@ class GPSPageScreenState extends State<GPSPageScreen>
           else ...
           [
             // Checking if group problem-solving session data has been stored
-            if (_gpsSessionDataSaved!) ...
+            if (_gpsSessionDataSaved! && provider.completeMetadataList.isNotEmpty) ...
             [
               // If so, a screen-wide rectangle, with an invite to start a new group problem-solving
               NewProcessButton
@@ -203,7 +208,7 @@ class GPSPageScreenState extends State<GPSPageScreen>
                 DashboardPage
                 (
                   dashboardContext: DashboardUtils.gpsContext,
-                  provider: providerGPS,
+                  provider: provider,
                   onAllSessionFilesDeletedContextPageCallbackFunction: gpsOnAllSessionsDataDeleted,
                   // Code to clean
                   onRetrievedSessionDataBeforeEditionCallbackFunction: 
@@ -245,6 +250,7 @@ class GPSPageScreenState extends State<GPSPageScreen>
                   child: GPSProcess
                   (
                     key: gpsProcessKey,
+                    provider: provider,
                     isSessionDataBeingEdited: _isSessionDataBeingEdited, 
                     titleWhenEdition: _titleWhenEdition, 
                     keywordsWhenEdition:  _keywordsWhenEdition, 

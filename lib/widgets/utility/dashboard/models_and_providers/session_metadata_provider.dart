@@ -64,6 +64,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   // LOADING/SAVING
   Future<void> loadStoredMetadataListAndBuildKeywordSet() async {
     logProperties("loadStoredMetadataListAndBuildKeywordSet", "in");
+    print("key used: $storageKey");
     var storedSessionMetadataList = storage.getItem(storageKey);
     if (storedSessionMetadataList != null) {
       final List<dynamic> decoded = jsonDecode(storedSessionMetadataList);

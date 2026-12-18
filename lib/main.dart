@@ -4,6 +4,7 @@ import "dart:ui";
 // import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 
 import "package:material_ui/material_ui.dart";
 
@@ -103,6 +104,7 @@ class _GPSappState extends State<GPSapp> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataCA>(storage: localStorage, storageKey: DashboardUtils.storageKeyCA, fromJson: (json) => SessionMetadataCA.fromJson(json))),
+        ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataGPS>(storage: localStorage, storageKey: DashboardUtils.storageKeyGPS, fromJson: (json) => SessionMetadataGPS.fromJson(json))),
         
       ],
       child: MaterialApp(

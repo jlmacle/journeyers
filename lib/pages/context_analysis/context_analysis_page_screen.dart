@@ -25,9 +25,6 @@ import "package:provider/provider.dart";
 /// The context analysis page embeds a [DashboardPage] widget and/or a [CAForm] widget.
 class CAPageScreen extends StatefulWidget 
 {
-  /// The [SessionMetadataProvider] instance for the dashboard.
-  // final SessionMetadataProvider<SessionMetadata> provider;
-
   /// An "expansion tile folded/unfolded"-related callback function for the parent widget, to enhance the tab navigation.
   final ValueChanged<bool> homepageCallbackFunctionToSetFocusabilityOfBottomBarItems;
 
@@ -43,7 +40,7 @@ class CAPageScreen extends StatefulWidget
 
 class CAPageScreenState extends State<CAPageScreen> 
 { 
-  late SessionMetadataProvider provider;
+  late SessionMetadataProvider<SessionMetadataCA> provider;
 
 
   // ─── EDITION related data ───────────────────────────────────────
@@ -64,7 +61,6 @@ class CAPageScreenState extends State<CAPageScreen>
   bool _isSessionDataBeingEdited = false;
 
   // ─── PROVIDER related data and methods ───────────────────────────────────────
-  // late SessionMetadataProvider<SessionMetadataCA> providerCA;
 
   Future<void> _loadData() async {
     // Loading stored metadata list and keyword set building
@@ -257,7 +253,7 @@ class CAPageScreenState extends State<CAPageScreen>
           else ...
           [
             // IF CA DATA STORED: Checking if context analysis session data has been stored
-            if (_caSessionDataSaved!) ...
+            if (_caSessionDataSaved! && provider.completeMetadataList.isNotEmpty) ...
             [
               // If so, a screen-wide rectangle, with an invite to start a new context analysis
               NewProcessButton

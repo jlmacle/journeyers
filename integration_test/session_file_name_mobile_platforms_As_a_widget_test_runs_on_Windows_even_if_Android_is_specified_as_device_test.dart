@@ -2,16 +2,31 @@
 import "dart:io";
 
 import "package:flutter_test/flutter_test.dart";
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+import "package:localstorage/localstorage.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:shared_preferences/shared_preferences.dart";
 
 import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/l10n/localized_utils_strings.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_process.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_form.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 
 void main() {
+  late SessionMetadataProvider<SessionMetadataCA> provider;
+
+  setUp(() async {
+    await initLocalStorage();
+    provider = SessionMetadataProvider<SessionMetadataCA>(
+      storage: localStorage,
+      storageKey: DashboardUtils.storageKeyCA,
+      fromJson: (json) => SessionMetadataCA.fromJson(json),
+    );
+  });
+
   group("SessionFileNameOnMobilePlatforms Tests: \n", () {
     testWidgets(
       "On mobile: The button to call the folder picker is available to the user, when the user didn't select of folder for its files yet.",
@@ -26,7 +41,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: CAProcess(
+              body: CAForm(
+                provider: provider,
                 caPageCallbackFunctionToRefreshThePage: () {},
                 caPageCallbackFunctionToSetFocusabilityOfBottomBarItems: (_) {},
               ),
@@ -69,7 +85,8 @@ void main() {
             ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: CAProcess(
+              body: CAForm(
+                provider: provider,
                 caPageCallbackFunctionToRefreshThePage: () {},
                 caPageCallbackFunctionToSetFocusabilityOfBottomBarItems: (_) {},
               ),

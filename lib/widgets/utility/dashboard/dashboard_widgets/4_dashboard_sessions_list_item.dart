@@ -1,5 +1,6 @@
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:share_plus/share_plus.dart";
@@ -344,6 +345,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                             DashboardUtils.gpsContext) {
                           retrieveGPSSessionData(
                             dashboardContext: dashboardContext,
+                            sessionMetadata: sessionMetadata as SessionMetadataGPS,
                             filePathWhenEdition:
                                 sessionMetadata.filePath,
                             onRetrievedGPSSessionDataBeforeEditionCallbackFunction:

@@ -262,6 +262,7 @@ class DashboardPageState extends State<DashboardPage> {
                   DashboardUtils.gpsContext) {
                   retrieveGPSSessionData(
                     dashboardContext: DashboardUtils.gpsContext,
+                    sessionMetadata: sessionMetadata as SessionMetadataGPS,
                     filePathWhenEdition: filePath,
                     onRetrievedGPSSessionDataBeforeEditionCallbackFunction: widget
                         .onRetrievedSessionDataBeforeEditionCallbackFunction,
@@ -353,6 +354,8 @@ class DashboardPageState extends State<DashboardPage> {
           SliverToBoxAdapter(
             child: DashboardSortingAndFilteringFeature(
                 provider: widget.provider,
+                /// The context of the dashboard (context analyses or group problem-solving sessions).
+                dashboardContext: widget.dashboardContext
             ),
           ),
 

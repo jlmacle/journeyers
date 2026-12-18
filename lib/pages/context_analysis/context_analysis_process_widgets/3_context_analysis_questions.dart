@@ -38,7 +38,7 @@ import "package:provider/provider.dart";
 /// Form used in the context analysis.
 class CAQuestions extends StatefulWidget {
 
-  /// The [SessionMetadataProvider] instance for the dashboard.
+  /// The [SessionMetadataProvider] instance.
   final SessionMetadataProvider<SessionMetadata>? provider;
 
   /// The DTO object related to the form.

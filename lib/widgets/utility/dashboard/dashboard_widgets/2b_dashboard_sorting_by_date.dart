@@ -29,8 +29,7 @@ class DashboardSortingByDate extends StatefulWidget {
 }
 
 class DashboardSortingByDateState extends State<DashboardSortingByDate> {
-  late SessionMetadataProvider<SessionMetadataCA> providerCA;
-  // late SessionMetadataProvider<SessionMetadataGPS> providerGPS;
+  late SessionMetadataProvider<SessionMetadata> provider;
   
   // bool _isAscendingDate = false;
   bool isSortedNewestFirst = true;
@@ -54,7 +53,6 @@ class DashboardSortingByDateState extends State<DashboardSortingByDate> {
     //   // listen: false is required in initState: listening here is not allowed.
       
     // } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-    //   // providerGPS = Provider.of<SessionMetadataProvider<SessionMetadataGPS>>(context, listen: false);
     // }
 
     if (widgetSequenceDebug) pu.printdLine();
@@ -77,7 +75,7 @@ class DashboardSortingByDateState extends State<DashboardSortingByDate> {
                     setState((){
                       isSortedNewestFirst = !isSortedNewestFirst;
                     }); 
-                    await providerCA.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: isSortedNewestFirst);  }, 
+                    await provider.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: isSortedNewestFirst);  }, 
                   icon: Icon(
                     semanticLabel: "",
                     Icons.calendar_today,
@@ -99,9 +97,9 @@ class DashboardSortingByDateState extends State<DashboardSortingByDate> {
       //     // Sorting and updating the sessions list
       //     // await _sortSessionsByDate();
       //     if (widget.dashboardContext == DashboardUtils.caContext) {
-      //       await providerCA.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: _isAscendingDate);
+      //      
       //     } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-      //       // providerGPS
+      //       
       //     }
       //   },
       //   icon: Icon(
