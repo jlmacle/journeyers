@@ -13,18 +13,21 @@ import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2c_dashbo
 /// {@category Dashboard}
 /// A widget handling sorting and filtering of session data.
 class DashboardSortingAndFilteringFeature extends StatefulWidget {
+  /// The context of the dashboard (context analyses or group problem-solving sessions).
+  final String dashboardContext;
 
   /// The [SessionMetadataProvider] instance for the dashboard.
   /// Nullable to remove
   final SessionMetadataProvider<SessionMetadata>? provider;
 
-  /// The context of the dashboard (context analyses or group problem-solving sessions).
-  final String dashboardContext;
+  // A callback function called to refresh the dashboard
+  final VoidCallback dashboardCallbackFunctionToRefreshTheWidget;
 
   const DashboardSortingAndFilteringFeature({
     super.key,
+    required this.dashboardContext,
     required this.provider,
-    required this.dashboardContext
+    required this.dashboardCallbackFunctionToRefreshTheWidget
   });
 
   @override
@@ -90,7 +93,8 @@ class _DashboardSortingAndFilteringFeatureState
         DashboardFilteringByKeywords(
           provider: widget.provider,
           /// The context of the dashboard (context analyses or group problem-solving sessions).
-          dashboardContext: widget.dashboardContext
+          dashboardContext: widget.dashboardContext,
+          dashboardCallbackFunctionToRefreshTheWidget: widget.dashboardCallbackFunctionToRefreshTheWidget
         ),
       ],
     );

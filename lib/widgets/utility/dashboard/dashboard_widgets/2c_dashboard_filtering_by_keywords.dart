@@ -13,18 +13,21 @@ import "package:provider/provider.dart";
 /// {@category Dashboard}
 /// A widget handling the filtering by keywords of session data.
 class DashboardFilteringByKeywords extends StatefulWidget {
+  /// The context of the dashboard (context analyses or group problem-solving sessions).
+  final String dashboardContext;
 
   /// The [SessionMetadataProvider] instance for the dashboard.
   /// Nullable to remove
   final SessionMetadataProvider<SessionMetadata>? provider;
 
-  /// The context of the dashboard (context analyses or group problem-solving sessions).
-  final String dashboardContext;
+  /// A callback function called to refresh the dashboard
+  final VoidCallback dashboardCallbackFunctionToRefreshTheWidget;
 
   const DashboardFilteringByKeywords({
     super.key,
+    required this.dashboardContext,
     required this.provider,
-    required this.dashboardContext
+    required this.dashboardCallbackFunctionToRefreshTheWidget
   });
 
   @override
@@ -84,6 +87,7 @@ Widget _filterChipGenerator(String kw, SessionMetadataProvider<SessionMetadata> 
       (value) async {
         await provider.updateKeywordSelection(kw);
         setState(() {}); // for the check mark
+        widget.dashboardCallbackFunctionToRefreshTheWidget(); // to call build() in the dashboard
       },
     );
   }

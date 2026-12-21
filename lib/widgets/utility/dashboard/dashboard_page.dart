@@ -335,10 +335,12 @@ class DashboardPageState extends State<DashboardPage> {
 
     List<SessionMetadata> filteredSortedMetadataList;
     if (widget.dashboardContext == DashboardUtils.caContext) {
+      print("m.displayedMetadataList.toList()");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.displayedMetadataList.toList());
     }
     else if (widget.dashboardContext == DashboardUtils.gpsContext) {
+      print("m.displayedMetadataList.toList()");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.displayedMetadataList.toList());    
     }
@@ -367,9 +369,12 @@ class DashboardPageState extends State<DashboardPage> {
           // DASHBOARD FILTERING FEATURES
           SliverToBoxAdapter(
             child: DashboardSortingAndFilteringFeature(
-                provider: widget.provider,
-                /// The context of the dashboard (context analyses or group problem-solving sessions).
-                dashboardContext: widget.dashboardContext
+              /// The context of the dashboard (context analyses or group problem-solving sessions).
+              dashboardContext: widget.dashboardContext,
+              provider: widget.provider,              
+              dashboardCallbackFunctionToRefreshTheWidget: () {
+                _refreshDashboard();
+              }
             ),
           ),
 
