@@ -87,7 +87,4 @@ Widget _filterChipGenerator(String kw, SessionMetadataProvider<SessionMetadata> 
       },
     );
   }
-
-
-
 }

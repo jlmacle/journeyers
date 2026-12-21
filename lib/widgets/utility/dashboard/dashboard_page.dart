@@ -336,11 +336,11 @@ class DashboardPageState extends State<DashboardPage> {
     List<SessionMetadata> filteredSortedMetadataList;
     if (widget.dashboardContext == DashboardUtils.caContext) {
       filteredSortedMetadataList 
-          = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.filteredSortedMetadataList.toList());
+          = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.displayedMetadataList.toList());
     }
     else if (widget.dashboardContext == DashboardUtils.gpsContext) {
       filteredSortedMetadataList 
-          = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.filteredSortedMetadataList.toList());    
+          = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.displayedMetadataList.toList());    
     }
     else {
       throw Exception("Unexpected context: ->${widget.dashboardContext}<-");
