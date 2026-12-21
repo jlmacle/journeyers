@@ -82,32 +82,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
   // List of ideas present before deletion
   final List<String> _ideasList = [];
 
-  bool _previewEditMode = false;
-
-  // To clean
-  // Method used to update the keywords
-  // void _onKeywordsUpdated(String? filePath) async {
-  //   // Splitting string into list, trimming whitespaces, and removing empty entries
-  //   final Set<String> updatedKeywords = _kwsEditTec.text
-  //       .split(",")
-  //       .map((e) => e.trim())
-  //       .where((e) => e.isNotEmpty)
-  //       .toSet();
-
-  //   logd("ElevatedButton: onPressed: updatedKeywords: $updatedKeywords");
-
-  //   // Calling the parent callback function for state update
-  //   // await widget.onKeywordsUpdatedCallbackFunction(
-  //   //   filePath: filePath,
-  //   //   updatedKeywords: updatedKeywords,
-  //   // );
-
-  //   // widget.provider.
-
-
-  //   if (!mounted) return;
-  //   Navigator.of(context).pop();
-  // }
+  bool previewEditMode = false;  
 
   // Method used to update the temporary file path used for session data sharing
   void _updateTmpFilePath(String tmpFilePathFromPreview) {
@@ -324,7 +299,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                       icon: const Icon(Icons.edit),
                       color: appBarWhite,
                       onPressed: () async {
-                        _previewEditMode = true;
+                        previewEditMode = true;
 
                         if (widget.dashboardContext ==
                             DashboardUtils.caContext) {
@@ -478,65 +453,4 @@ Future<void> _shareSession(
   );
 
   await SharePlus.instance.share(params);
-}
-
-// todo: to move/clean
-void _showKeywordsEditSheet({
-  required BuildContext context,
-  required String dashboardContext,
-  required Set<dynamic> currentKeywords,
-  required String? filePath,
-  required TextEditingController kwsEditController,
-  required ValueChanged<String?> onKeywordsUpdated,
-}) {
-  // Converting list to a comma-separated string for editing
-  kwsEditController.text = currentKeywords.join(", ");
-
-  showModalBottomSheet(
-    context: context,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-    isScrollControlled: true,
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 20,
-        right: 20,
-        top: 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            key: const Key("kwsDashboardEditField"),
-            controller: kwsEditController,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText:
-                  AppLocalizations.of(
-                    context,
-                  )?.dashboard_edit_keywords_sheet_label_text ??
-                  "Issue with the l10n for the 'Keywords Edition' label text",
-              labelStyle: const TextStyle(color: Colors.black),
-              hintText:
-                  AppLocalizations.of(
-                    context,
-                  )?.dashboard_edit_keywords_sheet_text_field_hint ??
-                  "Issue with the l10n for the 'Keywords Edition' text field hint",
-            ),
-            onSubmitted: (_) async => onKeywordsUpdated(filePath),
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: () async => onKeywordsUpdated(filePath),
-            child: Text(
-              AppLocalizations.of(context)?.save_button_text ??
-                  "Issue with the l10n for the save_button text",
-              style: const TextStyle(color: Colors.black),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    ),
-  );
 }
