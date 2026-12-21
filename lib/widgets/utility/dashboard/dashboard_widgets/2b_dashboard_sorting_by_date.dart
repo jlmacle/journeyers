@@ -25,9 +25,7 @@ class DashboardSortingByDate extends StatefulWidget {
 }
 
 class DashboardSortingByDateState extends State<DashboardSortingByDate> {
-  late SessionMetadataProvider<SessionMetadata> provider;
   
-  // bool _isAscendingDate = false;
   bool isSortedNewestFirst = true;
 
   @override
@@ -49,23 +47,24 @@ class DashboardSortingByDateState extends State<DashboardSortingByDate> {
       label:
           "${lds.sortByDateLabel} (${isSortedNewestFirst ? "Oldest first": "Newest first" })",
       child: 
-        TextButton.icon(
-                  onPressed: () async {
-                    setState((){
-                      isSortedNewestFirst = !isSortedNewestFirst;
-                    }); 
-                    await provider.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: isSortedNewestFirst);  }, 
-                  icon: const Icon(
-                    semanticLabel: "",
-                    Icons.calendar_today,
-                    color: black,
-                  ),
-                  label: Text(
-                    semanticsLabel: "",
-                    "${lds.sortByDateLabel} (${isSortedNewestFirst ? "Oldest first": "Newest first" })",
-                    style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16, color: black),
-                  ),
-                ),    
+        TextButton.icon
+        (
+          onPressed: () async {
+            setState((){
+              isSortedNewestFirst = !isSortedNewestFirst;
+            }); 
+            await widget.provider.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: isSortedNewestFirst);  }, 
+          icon: const Icon(
+            semanticLabel: "",
+            Icons.calendar_today,
+            color: black,
+          ),
+          label: Text(
+            semanticsLabel: "",
+            "${lds.sortByDateLabel} (${isSortedNewestFirst ? "Oldest first": "Newest first" })",
+            style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16, color: black),
+          ),
+        ),    
     );
   }
 }
