@@ -13,8 +13,6 @@ import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
-import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2c_dashboard_filtering_by_keywords.dart";
-import "package:provider/provider.dart";
 
 /// {@category Utility widgets}
 /// {@category Dashboard}
@@ -29,13 +27,21 @@ class DashboardDeletionByBulk extends StatefulWidget {
   final bool areSessionsForDeletion;
 
   /// List containing the sessions selected for deletion metadata.
-  final List<dynamic>? sessionsMetadataSelectedForDeletion;
+  final List<String>? sessionsMetadataSelectedForDeletion;
+
+  /// Callback function used to refresh the sessions displayed.
+  final VoidCallback dashboardCallbackFunctionToRefreshTheSessionsList;
+
+  /// Callback function used to notify the dashboard of a bulk deletion.
+  final VoidCallback dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion;
 
   const DashboardDeletionByBulk({
     super.key,
     required this.provider,
     required this.areSessionsForDeletion,
     required this.sessionsMetadataSelectedForDeletion,
+    required this.dashboardCallbackFunctionToRefreshTheSessionsList,
+    required this.dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion
   });
 
   @override
@@ -45,19 +51,25 @@ class DashboardDeletionByBulk extends StatefulWidget {
 
 class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
 
+  late bool areSessionsForDeletion;
+
+  // todo to clean
   // ─── BULK DELETION OF SESSION DATA ───────────────────────────────────────
   // Method used to delete several session data
   Future<void> _sessionsMetadataSelectedDelete() async {
     // Getting the localized strings
     LocalizedDashboardStrings lds = .new(context);
 
-    // Creating a fixed list to iterate over so clearing doesn"t break the loop
-    final filesToDeleteMetadata = List<String>.from(
-      widget.sessionsMetadataSelectedForDeletion!,
-    );
+    // Creating a fixed list to iterate over so clearing doesn't break the loop
+    // final filesToDeleteMetadata = List<String>.from(
+    //   widget.sessionsMetadataSelectedForDeletion!,
+    // );
 
-    print("file paths?: filesToDeleteMetadata: $filesToDeleteMetadata");
-    widget.provider!.removeSessionMetadataBulk(filesToDeleteMetadata);
+    print("file paths?: ${widget.sessionsMetadataSelectedForDeletion!}");
+    widget.provider!.removeSessionMetadataBulk(widget.sessionsMetadataSelectedForDeletion!);
+
+    // to reset the bulk deletion label
+    widget.dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion();
    
     // Displaying an informational message
     if (!mounted) return;
@@ -73,6 +85,7 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     // 1. IF NO SESSION DATA LEFT
     // Refreshing and applying resetWasSessionDataSavedStatus
     if (widget.provider!.completeMetadataList.isEmpty) {
+      print("widget.provider!.completeMetadataList.isEmpty");
       var dashboardContext = "";
       if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
         dashboardContext = DashboardUtils.caContext;
@@ -91,7 +104,9 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
 
       // refreshing the page, to re-start in the process page
       if (dashboardContext == DashboardUtils.caContext) {
+        print("caPageKey.currentState?.onAllSessionFilesDeleted()");
         caPageKey.currentState?.onAllSessionFilesDeleted();
+
       } else if (dashboardContext == DashboardUtils.gpsContext) {
         gpsPageKey.currentState?.gpsOnAllSessionsDataDeleted();
       } else {
@@ -100,10 +115,16 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     }
     // 2. ELSE: SOME SESSION DATA LEFT AND TO REFRESH
     else {
-
+      print("widget.provider!.completeMetadataList.isNotEmpty");
+      print("widget.provider!.completeMetadataList.length: ${widget.provider!.completeMetadataList.length}");
+      print("widget.provider!.completeMetadataList: ${widget.provider!.completeMetadataList}");
       // Updating the sessions list UI
-      // widget.dashboardCallbackFunctionToRefreshTheSessionsList();
+      widget.dashboardCallbackFunctionToRefreshTheSessionsList();
     }
+
+    setState(() {
+      areSessionsForDeletion = false;
+    });
 
     // Updating the file names list: _deleteSelectedSessions
     if (Platform.isAndroid || Platform.isIOS) {
@@ -120,6 +141,16 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
 
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardDeletionByBulk");
+
+    areSessionsForDeletion = widget.areSessionsForDeletion;
+    print("DashboardDeletionByBulkState: initState: areSessionsForDeletion: $areSessionsForDeletion");
+  }
+
+  @override
+  void didUpdateWidget(covariant DashboardDeletionByBulk oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    areSessionsForDeletion = widget.areSessionsForDeletion;
+    print("DashboardDeletionByBulkState: initState: areSessionsForDeletion: $areSessionsForDeletion");
   }
 
   @override
@@ -137,20 +168,20 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     }
 
     return Semantics(
-      excludeSemantics: !widget.areSessionsForDeletion,
+      excludeSemantics: !areSessionsForDeletion,
       child: Center(
         child: TextButton.icon(
           onPressed: _sessionsMetadataSelectedDelete,
           icon: Icon(
             Icons.delete,
-            color: (widget.areSessionsForDeletion == true)
+            color: (areSessionsForDeletion == true)
                 ? Colors.red
                 : transparent,
           ),
           label: Text(
             "${lds.bulkDeletionText}: $bulkDeletionTextEnd",
             style: TextStyle(
-              color: (widget.areSessionsForDeletion == true)
+              color: (areSessionsForDeletion == true)
                   ? Colors.red
                   : transparent,
               fontWeight: FontWeight.bold,

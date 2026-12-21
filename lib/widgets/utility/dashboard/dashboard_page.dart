@@ -1,11 +1,6 @@
-
-import "package:collection/collection.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
+import "package:collection/collection.dart";
 
 import "package:journeyers/app_themes.dart";
 import "package:journeyers/debug_constants.dart";
@@ -20,6 +15,10 @@ import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/1_dashboa
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2_dashboard_filtering_and_sorting_feature.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/3_dashboard_deletion_by_bulk.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/4_dashboard_sessions_list_item.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:provider/provider.dart";
 
 /// {@category Utility widgets}
@@ -62,6 +61,10 @@ class DashboardPageState extends State<DashboardPage> {
 
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardPage: didUpdateWidget");
+
+    _sessionsMetadataSelectedForDeletion.clear();
+    print("DashboardPageState: didUpdateWidget: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
+  
   }
 
   @override
@@ -70,10 +73,13 @@ class DashboardPageState extends State<DashboardPage> {
 
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardPage");
+
+    _sessionsMetadataSelectedForDeletion.clear();
+    print("DashboardPageState: initState: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
   }
 
   // ─── DELETION OF SINGLE SESSION DATA related data and methods ───────────────────────────────────────
-  final List<String> _sessionsMetadataSelectedForDeletion = [];  
+  List<String> _sessionsMetadataSelectedForDeletion = [];  
 
   // ─── EDITION OF SESSION DATA ───────────────────────────────────────
   final TextEditingController _titleTec = .new();
@@ -140,6 +146,10 @@ class DashboardPageState extends State<DashboardPage> {
   }
 
 
+  // Method used to refresh the dashboard page
+  void _refreshDashboard() {
+    setState(() {});
+  }
 
   // ─── SESSION LIST ───────────────────────────────────────
   // Builds the sliver displaying the given sessions
@@ -162,6 +172,8 @@ class DashboardPageState extends State<DashboardPage> {
                   _sessionsMetadataSelectedForDeletion.add(filePath);
                 } else {
                   _sessionsMetadataSelectedForDeletion.remove(filePath);
+                  print("SessionsListItem: after remove: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
+
                 }
               });
             },
@@ -319,6 +331,8 @@ class DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    print("DashboardPageState: build: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
+
     List<SessionMetadata> filteredSortedMetadataList;
     if (widget.dashboardContext == DashboardUtils.caContext) {
       filteredSortedMetadataList 
@@ -367,6 +381,11 @@ class DashboardPageState extends State<DashboardPage> {
                   _sessionsMetadataSelectedForDeletion.isNotEmpty,
               sessionsMetadataSelectedForDeletion:
                   _sessionsMetadataSelectedForDeletion,
+              dashboardCallbackFunctionToRefreshTheSessionsList:
+                        _refreshDashboard, 
+              dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion: () {  
+                            _sessionsMetadataSelectedForDeletion.clear();
+              },
             ),
           ),
 

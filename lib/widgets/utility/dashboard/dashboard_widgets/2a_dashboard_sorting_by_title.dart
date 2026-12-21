@@ -1,6 +1,5 @@
 import "package:journeyers/app_themes.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -49,33 +48,6 @@ class _DashboardSortingByTitleState extends State<DashboardSortingByTitle> {
       liveRegion: true,
       label:
           "${lds.sortByTitleLabel} (${(isSortedAtoZ?? true) ? "A to Z" : "Z to A" })",
-      // child: TextButton.icon(
-      //   onPressed: () async {
-      //     _isAscendingTitle = !_isAscendingTitle;
-      //     // Updating the widget UI
-      //     setState(() {});
-
-      //     // Sorting
-      //     // await _sortSessionsByTitle();
-      //     if (widget.dashboardContext == DashboardUtils.caContext) {
-      
-      //     } else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-      //     
-      //     }
-
-
-      //     // Updating the sessions list UI
-      //     widget.dashboardCallbackFunctionToRefreshTheSessionsList();
-      //   },
-      //   icon: const Icon(Icons.sort_by_alpha, semanticLabel: "", color: Colors.black),
-      //   label: Text(
-      //     semanticsLabel: "",
-      //     "${lds.sortByTitleLabel} (${_isAscendingTitle ? "Z to A" : "A to Z"})",
-      //     // TODO: style to externalize
-      //     style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16),
-      //   ),
-      // ),
-    
       child: TextButton.icon (
                 onPressed: () async { 
                   await widget.provider.updateSortAtoZAndNotifyListeners(isSortedAtoZ: (isSortedAtoZ?? true)); 
@@ -90,9 +62,6 @@ class _DashboardSortingByTitleState extends State<DashboardSortingByTitle> {
                   style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 16, color: black),
                 ),
               )
-              
-    
-    
     );
   }
 }
