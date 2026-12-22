@@ -338,11 +338,13 @@ class DashboardPageState extends State<DashboardPage> {
       print("m.displayedMetadataList.toList()");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.displayedMetadataList.toList());
+      print("filteredSortedMetadataList: $filteredSortedMetadataList");
     }
     else if (widget.dashboardContext == DashboardUtils.gpsContext) {
       print("m.displayedMetadataList.toList()");
       filteredSortedMetadataList 
-          = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.displayedMetadataList.toList());    
+          = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.displayedMetadataList.toList());  
+      print("filteredSortedMetadataList: $filteredSortedMetadataList");  
     }
     else {
       throw Exception("Unexpected context: ->${widget.dashboardContext}<-");
@@ -381,7 +383,7 @@ class DashboardPageState extends State<DashboardPage> {
           // BULK DELETION
           SliverToBoxAdapter(
             child: DashboardDeletionByBulk(
-                provider: widget.provider,
+              provider: widget.provider,
               areSessionsForDeletion:
                   _sessionsMetadataSelectedForDeletion.isNotEmpty,
               sessionsMetadataSelectedForDeletion:
@@ -391,6 +393,7 @@ class DashboardPageState extends State<DashboardPage> {
               dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion: () {  
                             _sessionsMetadataSelectedForDeletion.clear();
               },
+              onAllSessionFilesDeletedContextPageCallbackFunction: widget.onAllSessionFilesDeletedContextPageCallbackFunction
             ),
           ),
 

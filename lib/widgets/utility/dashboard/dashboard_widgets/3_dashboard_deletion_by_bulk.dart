@@ -12,7 +12,6 @@ import "package:journeyers/l10n/localized_dashboard_strings.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
-import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
 
 /// {@category Utility widgets}
 /// {@category Dashboard}
@@ -35,13 +34,17 @@ class DashboardDeletionByBulk extends StatefulWidget {
   /// Callback function used to notify the dashboard of a bulk deletion.
   final VoidCallback dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion;
 
+  /// Callback function used to refresh the CA page if there is no data to display
+  final VoidCallback onAllSessionFilesDeletedContextPageCallbackFunction;
+
   const DashboardDeletionByBulk({
     super.key,
     required this.provider,
     required this.areSessionsForDeletion,
     required this.sessionsMetadataSelectedForDeletion,
     required this.dashboardCallbackFunctionToRefreshTheSessionsList,
-    required this.dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion
+    required this.dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion, 
+    required this.onAllSessionFilesDeletedContextPageCallbackFunction
   });
 
   @override
@@ -60,18 +63,17 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     // Getting the localized strings
     LocalizedDashboardStrings lds = .new(context);
 
-    // Creating a fixed list to iterate over so clearing doesn't break the loop
-    // final filesToDeleteMetadata = List<String>.from(
-    //   widget.sessionsMetadataSelectedForDeletion!,
-    // );
-
+    // deleting from the provider
     print("file paths?: ${widget.sessionsMetadataSelectedForDeletion!}");
     widget.provider!.removeSessionMetadataBulk(widget.sessionsMetadataSelectedForDeletion!);
 
-    // to reset the bulk deletion label
+    // re-building the dashboard for display list refresh
+    widget.dashboardCallbackFunctionToRefreshTheSessionsList();
+
+    // reseting the bulk deletion label
     widget.dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion();
    
-    // Displaying an informational message
+    // displaying an informational message
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -98,20 +100,21 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
       }
 
       // resetWasSessionDataSavedStatus to false
-      await rtdu.resetWasSessionDataSavedStatus(
-        context: dashboardContext,
-      );
+      await rtdu.resetWasSessionDataSavedStatus(context: dashboardContext);
+
+      // no data to display: refreshing the CA page
+      widget.onAllSessionFilesDeletedContextPageCallbackFunction();
 
       // refreshing the page, to re-start in the process page
-      if (dashboardContext == DashboardUtils.caContext) {
-        print("caPageKey.currentState?.onAllSessionFilesDeleted()");
-        caPageKey.currentState?.onAllSessionFilesDeleted();
+      // if (dashboardContext == DashboardUtils.caContext) {
+      //   print("caPageKey.currentState?.onAllSessionFilesDeleted()");
+      //   caPageKey.currentState?.onAllSessionFilesDeleted();
 
-      } else if (dashboardContext == DashboardUtils.gpsContext) {
-        gpsPageKey.currentState?.gpsOnAllSessionsDataDeleted();
-      } else {
-        pu.printd("Error: Unexpected context: ->${dashboardContext}<-");
-      }
+      // } else if (dashboardContext == DashboardUtils.gpsContext) {
+      //   gpsPageKey.currentState?.gpsOnAllSessionsDataDeleted();
+      // } else {
+      //   pu.printd("Error: Unexpected context: ->${dashboardContext}<-");
+      // }
     }
     // 2. ELSE: SOME SESSION DATA LEFT AND TO REFRESH
     else {
