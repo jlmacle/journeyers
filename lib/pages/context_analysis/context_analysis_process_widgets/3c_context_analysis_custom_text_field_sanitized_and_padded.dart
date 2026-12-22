@@ -1,3 +1,5 @@
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/_context_analysis_form_misc_constants.dart";
@@ -10,6 +12,7 @@ import "package:journeyers/widgets/custom/interaction_and_inputs/custom_text_fie
 /// A text field with customizable padding.
 /// The text field has string sanitization ability.
 class CATextFieldSanitizedAndPadded extends StatefulWidget {
+
   /// A boolean used to state if the title is autofocused.
   final bool autofocus;
 

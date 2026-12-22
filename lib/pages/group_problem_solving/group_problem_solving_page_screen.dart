@@ -1,3 +1,5 @@
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/debug_constants.dart";
@@ -10,25 +12,28 @@ import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_page.dart";
 import "package:journeyers/widgets/utility/process/new_process_button.dart";
+import "package:provider/provider.dart";
 
 
 /// {@category Pages}
 /// {@category Group problem-solving}
 /// The root page for the group problem-solving sessions.
 /// The group problem-solving page embeds a DashboardPage widget and/or a GPSProcess widget.
-class GPSPage extends StatefulWidget 
+class GPSPageScreen extends StatefulWidget 
 {
-  const GPSPage
+  const GPSPageScreen
   ({
     super.key
   });
 
   @override
-  State<GPSPage> createState() => GPSPageState();
+  State<GPSPageScreen> createState() => GPSPageScreenState();
 }
 
-class GPSPageState extends State<GPSPage> 
+class GPSPageScreenState extends State<GPSPageScreen> 
 {
+  late SessionMetadataProvider<SessionMetadataGPS> provider;
+
   // ─── EDITION related data ───────────────────────────────────────
   // Value for the title at edition time
   String _titleWhenEdition = "";
@@ -43,6 +48,11 @@ class GPSPageState extends State<GPSPage>
 
   // if an edition is in progress
   bool _isSessionDataBeingEdited = false;
+
+  Future<void> _loadData() async {
+    // Loading stored metadata list and keyword set building
+    await provider.loadStoredMetadataListAndBuildKeywordSet();
+  }
 
   // ─── PREFERENCES related data and methods ───────────────────────────────────────
   bool _runtimeDataLoading = true;
@@ -129,7 +139,7 @@ class GPSPageState extends State<GPSPage>
   } 
 
   @override
-  void didUpdateWidget(covariant GPSPage oldWidget) {
+  void didUpdateWidget(covariant GPSPageScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widgetSequenceDebug) pu.printdLine();
@@ -145,6 +155,12 @@ class GPSPageState extends State<GPSPage>
     if (widgetSequenceDebug) pu.printd("GPSPage");
     
     _getRuntimeData();
+
+    // Ref: listen: false is necessary to be able to call Provider.of inside [State.initState] 
+    provider = Provider.of<SessionMetadataProvider<SessionMetadataGPS>>(context, listen: false);
+
+    // loading the data (microtask to let the build finish before the notifyListeners call)
+    Future.microtask(_loadData);
   }  
 
   @override
@@ -166,7 +182,7 @@ class GPSPageState extends State<GPSPage>
           else ...
           [
             // Checking if group problem-solving session data has been stored
-            if (_gpsSessionDataSaved!) ...
+            if (_gpsSessionDataSaved! && provider.completeMetadataList.isNotEmpty) ...
             [
               // If so, a screen-wide rectangle, with an invite to start a new group problem-solving
               NewProcessButton
@@ -192,7 +208,7 @@ class GPSPageState extends State<GPSPage>
                 DashboardPage
                 (
                   dashboardContext: DashboardUtils.gpsContext,
-                  dashboardFilteringByKeywordsKey: dashboardFilteringByKeywordsKeyGPS,
+                  provider: provider,
                   onAllSessionFilesDeletedContextPageCallbackFunction: gpsOnAllSessionsDataDeleted,
                   // Code to clean
                   onRetrievedSessionDataBeforeEditionCallbackFunction: 
@@ -234,6 +250,7 @@ class GPSPageState extends State<GPSPage>
                   child: GPSProcess
                   (
                     key: gpsProcessKey,
+                    provider: provider,
                     isSessionDataBeingEdited: _isSessionDataBeingEdited, 
                     titleWhenEdition: _titleWhenEdition, 
                     keywordsWhenEdition:  _keywordsWhenEdition, 

@@ -2,7 +2,10 @@ import "dart:convert";
 import "dart:io";
 import "dart:typed_data";
 
-import "package:material_ui/material_ui.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+import "package:material_ui/material_ui.dart" hide DateUtils;
 
 import "package:file_picker/file_picker.dart";
 import "package:intl/intl.dart";
@@ -25,6 +28,7 @@ import "package:journeyers/pages/group_problem_solving/group_problem_solving_pro
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/dto_gps_form.dart";
 import "package:journeyers/utils/generic/accessibility/accessibility_utils.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/utils/generic/date/date_utils.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/text_fields/text_field_utils.dart";
@@ -35,6 +39,9 @@ import "package:journeyers/widgets/utility/process/session_file_name_on_mobile_p
 /// {@category Group problem-solving}
 /// The process for a group problem-solving.
 class GPSProcess extends StatefulWidget {
+  /// The [SessionMetadataProvider] instance.
+  final SessionMetadataProvider<SessionMetadata>? provider;
+  
   /// A boolean used to state if an edition is in progress.
   final bool isSessionDataBeingEdited;
 
@@ -58,6 +65,7 @@ class GPSProcess extends StatefulWidget {
 
   const GPSProcess({
     super.key,
+    required this.provider,
     this.isSessionDataBeingEdited = false,
     this.titleWhenEdition = "",
     this.keywordsWhenEdition = const {},
@@ -267,19 +275,38 @@ class GPSProcessState extends State<GPSProcess> {
 
       // Save Metadata to Dashboard if file was saved successfully
       if (filePath != null) {
-        // Date
-        var now = DateTime.now();
-        //.add_jm() to add this hour:minutes format: 5:08 PM
-        var formatter = DateFormat("MMMM dd, yyyy").add_jm();
-        var formattedDate = formatter.format(now);
-        await du.saveDashboardMetadata(
-          context: context,
-          typeOfDashboardContext: DashboardUtils.gpsContext,
-          title: sessionTitle,
-          keywords: _currentKeywords.toList(),
-          formattedDate: formattedDate,
-          filePath: filePath,
-        );
+        // // Date
+        // var now = DateTime.now();
+        // //.add_jm() to add this hour:minutes format: 5:08 PM
+        // var formatter = DateFormat("MMMM dd, yyyy").add_jm();
+        // var formattedDate = formatter.format(now);
+        // await du.saveDashboardMetadata(
+        //   context: context,
+        //   typeOfDashboardContext: DashboardUtils.gpsContext,
+        //   title: sessionTitle,
+        //   keywords: _currentKeywords.toList(),
+        //   formattedDate: formattedDate,
+        //   filePath: filePath,
+        // );
+
+        var sessionMetadata = SessionMetadataGPS
+    (
+      title: sessionTitle, 
+      titleLowerCase: sessionTitle.toLowerCase(), 
+      keywords: _currentKeywords, 
+      // sanitizeDate to fix non-space characters issues
+      date: DateUtils.sanitizeDate(formattedDate), 
+      dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
+      filePath: filePath      
+    );
+
+    // 2. Previous file removal if edition
+    if (widget.isSessionDataBeingEdited){
+      widget.provider!.removeSessionMetadataWithFilePath(filePath);  
+    }
+
+    // 3. Adding the metadata and storage
+    await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
 
         await rtdu.saveWasSessionDataSaved(
           wasDataSaved: true,
@@ -665,6 +692,8 @@ class GPSProcessState extends State<GPSProcess> {
                     key: const Key(
                       "gps-process-sessionfilenameonmobileplatforms-widget",
                     ),
+                    // to finish
+                    // provider: widget.provider,
                     isBlacklistingToBeOverridenTemporarily:
                         widget.isSessionDataBeingEdited,
                     isExistentFileNamePreLoaded:
@@ -674,7 +703,8 @@ class GPSProcessState extends State<GPSProcess> {
                         widget.fileNameWithoutExtensionWhenEdition,
                     onFileNameSubmittedProcessCallbackFunction: (value) =>
                         _setFileNameValue(value.trim()),
-                    parentCallbackFunctionToSaveDataAndMetadata: () async {
+                    // todo edition bool to add
+                    parentCallbackFunctionToSaveDataAndMetadata: (_) async {
                       await _saveGPSDataAndMetadata(context: context);
                     },
                     versatileParameter: widget.filePathWhenEdition,
@@ -683,7 +713,8 @@ class GPSProcessState extends State<GPSProcess> {
                 // Saving file for desktop platforms
                 : SessionFileNameOnDesktopPlatforms(
                     savebuttonText: "Click to save your data in TXT format",
-                    parentCallbackFunctionToSaveDataAndMetadata: () async {
+                    // todo edition bool to add
+                    parentCallbackFunctionToSaveDataAndMetadata: (_) async {
                       await _saveGPSDataAndMetadata(context: context);
                     },
                   ),

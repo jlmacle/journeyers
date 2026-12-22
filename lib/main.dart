@@ -3,8 +3,13 @@ import "dart:ui";
 
 // import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 
 import "package:material_ui/material_ui.dart";
+
+import "package:localstorage/localstorage.dart";
+import "package:provider/provider.dart";
 
 import "package:journeyers/app_themes.dart";
 import "package:journeyers/debug_constants.dart";
@@ -12,11 +17,16 @@ import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/pages/homepage.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+
+
 
 void main() async {
   // To help debug the layout
   // debugPaintSizeEnabled = true;
   WidgetsFlutterBinding.ensureInitialized();
+  await initLocalStorage();
 
   // On mobile: keeping the app in portrait mode for usability
   if (Platform.isAndroid || Platform.isIOS) {
@@ -26,11 +36,12 @@ void main() async {
     ]);
   }
 
-  runApp(const GPSapp());
+  runApp(GPSapp(localStorage: localStorage));
 }
 
 class GPSapp extends StatefulWidget {
-  const GPSapp({super.key});
+  final LocalStorage localStorage;
+  const GPSapp({super.key, required this.localStorage});
   @override
   State<GPSapp> createState() => _GPSappState();
 }
@@ -90,31 +101,38 @@ class _GPSappState extends State<GPSapp> {
 
     logr("GPSapp: current locale language code: ${_currentLocale!.languageCode}");
 
-    return MaterialApp(
-      // To visualize the semantics tree
-      // showSemanticsDebugger: true,
-      debugShowCheckedModeBanner: false,
-      theme: appTheme,
-      localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-      // "By default only the American English locale is supported.
-      // Apps should configure this list to match the locales they support."
-      supportedLocales: const [
-        Locale("en"), // English
-        Locale("fr"), // French
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataCA>(storage: localStorage, storageKey: DashboardUtils.storageKeyCA, fromJson: (json) => SessionMetadataCA.fromJson(json))),
+        ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataGPS>(storage: localStorage, storageKey: DashboardUtils.storageKeyGPS, fromJson: (json) => SessionMetadataGPS.fromJson(json))),
+        
       ],
+      child: MaterialApp(
+        // To visualize the semantics tree
+        // showSemanticsDebugger: true,
+        debugShowCheckedModeBanner: false,
+        theme: appTheme,
+        localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+        // "By default only the American English locale is supported.
+        // Apps should configure this list to match the locales they support."
+        supportedLocales: const [
+          Locale("en"), // English
+          Locale("fr"), // French
+        ],
 
-      locale: _currentLocale, // to be able to swap translated strings,
-      home: SafeArea(
-        child: (areFileNamesLoading)
-            // Waiting on the stored file names
-            ? const RepaintBoundary(child: CircularProgressIndicator())
-            :
-              // Loading the homepage when done
-              HomePage(onUpdateLocaleCallbackFunction: _setLocale),
-      ),
+        locale: _currentLocale, // to be able to swap translated strings,
+        home: SafeArea(
+          child: (areFileNamesLoading)
+              // Waiting on the stored file names
+              ? const RepaintBoundary(child: CircularProgressIndicator())
+              :
+                // Loading the homepage when done
+                HomePage(onUpdateLocaleCallbackFunction: _setLocale),
+        ),
+      )
     );
   }
 }

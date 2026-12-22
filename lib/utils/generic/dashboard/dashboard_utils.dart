@@ -1,6 +1,7 @@
 import "dart:convert";
 import "dart:io";
 
+import "package:localstorage/localstorage.dart";
 import "package:material_ui/material_ui.dart" hide DateUtils;
 import "package:flutter/services.dart";
 
@@ -22,6 +23,12 @@ class DashboardUtils {
 
   /// String used to communicate a dashboard of group problem-solvings.
   static const gpsContext = "group-problem-solving";
+
+  /// String used to store the storage key for the CA.
+  static String storageKeyCA = "storageKeyCA";
+
+  /// String used to store the storage key for the GPS.
+  static String storageKeyGPS = "storageKeyGPS";
 
   /// The key for the session title.
   static const keyTitle = "title";
@@ -62,12 +69,14 @@ class DashboardUtils {
     final path = directory.path;
     String fileName = "";
     if (typeOfDashboardContext == caContext) {
-      fileName = "dashboard_session_data_context_analyses.json";
+      fileName = DashboardUtils.storageKeyCA;
     } else if (typeOfDashboardContext == gpsContext) {
-      fileName = "dashboard_session_data_group_problem_solvings.json";
+      fileName = DashboardUtils.storageKeyGPS;
     } else {
       logd("Unexpected type of dashboard context", typeOfDashboardContext);
     }
+
+    print("fileName: $fileName");
 
     File sessionFile = File("$path/$fileName");
     if (!sessionFile.existsSync()) {
@@ -120,8 +129,8 @@ class DashboardUtils {
       keyTitle: title ?? "Untitled",
       keyTitleLowerCase: title?.toLowerCase() ?? "Untitled".toLowerCase(),
       keyKeywords: keywords,
-      keyDate: formattedDate,
-      keyDateISO8601: _toIso8601(DateUtils.sanitizeDate(formattedDate)),
+      keyDate: DateUtils.sanitizeDate(formattedDate),
+      keyDateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)),
       keyExternalNotes: linkToExternalNotes ?? "",
       keyFilePath: filePath,
     };
@@ -148,28 +157,6 @@ class DashboardUtils {
     logm("new session metadata: $sessionMetadata saved to", file.path);
   }
 
-
-  /// Method used to parse a French or US English date to ISO 8601.
-  /// Tries the French format first, then falls back to US English.
-  /// Returns the ISO 8601 string, or throws a [FormatException] if neither
-  /// format matches.
-  String _toIso8601(String input) {
-    var frFormat = DateUtils.frFormat;
-    var enFormat = DateUtils.enFormat;
-
-    DateTime parsed;
-    try {
-      parsed = frFormat.parseStrict(input);
-    } on FormatException {
-      try {
-        parsed = enFormat.parseStrict(input);
-      } on FormatException {
-        throw FormatException("Unrecognized date format", input);
-      }
-    }
-    return parsed.toIso8601String();
-  }
-
   // Method used to patch the previous code
   void addExtraFields(List<dynamic> sessionData) {
     for (var item in sessionData) {
@@ -183,7 +170,7 @@ class DashboardUtils {
       if (!item.keys.contains(keyDateISO8601)) {
         var date = item[keyDate] as String;
         var sanitizedDate = DateUtils.sanitizeDate(date);
-        item[keyDateISO8601] = _toIso8601(sanitizedDate);
+        item[keyDateISO8601] = DateUtils.toIso8601(sanitizedDate);
       }
     }
   }
@@ -200,6 +187,7 @@ class DashboardUtils {
       typeOfDashboardContext: typeOfDashboardContext,
     );
     String fileContent = sessionFile.readAsStringSync();
+    print("fileContent: $fileContent");
     // Empty list if null, at least for testing purposes
     sessionData = jsonDecode(fileContent) ?? [];
     sessionData = sessionData.reversed.toList();
@@ -216,24 +204,26 @@ class DashboardUtils {
     return sessionData;
   }
 
+
   /// Method used to get specific dashboard metadata, either for a context analysis, or for a group problem-solving.
-  Future<Map<String, dynamic>> getSpecificDashboardMetadata
-  ({
-    required String typeOfDashboardContext, 
-    required String storedDatafilePath
-  }) async {
-    List allDashboardMetadata = await retrieveAllDashboardMetadata(typeOfDashboardContext: typeOfDashboardContext);
-    var specificMetadata =
-      allDashboardMetadata
-              .where(
-                (session) =>
-                    session[DashboardUtils.keyFilePath] == storedDatafilePath,
-              )
-              .first
-          as Map<String, dynamic>;
-    logm("getSpecificDashboardMetadata", specificMetadata);
-    return specificMetadata; 
-  }
+  // Future<Map<String, dynamic>> getSpecificDashboardMetadata
+  // ({
+  //   required String typeOfDashboardContext, 
+  //   required String storedDatafilePath
+  // }) async {
+  //   List allDashboardMetadata = await retrieveAllDashboardMetadata(typeOfDashboardContext: typeOfDashboardContext);
+  //   var specificMetadata =
+  //     allDashboardMetadata
+  //             .where(
+  //               (session) =>
+  //                   session[DashboardUtils.keyFilePath] == storedDatafilePath,
+  //             )
+  //             .first
+  //         as Map<String, dynamic>;
+  //   logm("getSpecificDashboardMetadata", specificMetadata);
+  //   return specificMetadata; 
+  // }
+
 
   /// Method used to delete a specific session from the dashboard metadata file.
   /// It identifies the session by its unique file path.
@@ -275,7 +265,7 @@ class DashboardUtils {
     }
   }
 
-  /// Method used to save all sessions metadata.
+  // /// Method used to save all sessions metadata.
   Future<void> saveAllSessionsMetadata({
     required String typeOfDashboardContext,
     required List<dynamic> sessionsMetadataAll,
@@ -286,9 +276,9 @@ class DashboardUtils {
 
     // Getting file name according to context
     if (typeOfDashboardContext == caContext) {
-      fileName = "dashboard_session_data_context_analyses.json";
+      fileName = DashboardUtils.storageKeyCA;
     } else if (typeOfDashboardContext == gpsContext) {
-      fileName = "dashboard_session_data_group_problem_solvings.json";
+      fileName = DashboardUtils.storageKeyGPS;
     } else {
       logd(
         "Error: Unexpected type of dashboard context",
@@ -313,7 +303,6 @@ class DashboardUtils {
       "Session file for $typeOfDashboardContext restored: $pathToApplicationSupportDirectory/$fileName",
     );
   }
-
   /// Method used to retrieved all the file names, from the user application folder (mobile applications).
   /// The parameters are optional, and for testing environment only.
   Future<List<String>> getStoredFileNamesOnMobile({

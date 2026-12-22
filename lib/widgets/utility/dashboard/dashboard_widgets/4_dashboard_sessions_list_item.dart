@@ -1,3 +1,6 @@
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:share_plus/share_plus.dart";
@@ -27,7 +30,7 @@ class SessionsListItem extends StatefulWidget {
   final String dashboardContext;
 
   /// The session metadata.
-  final Map<String, dynamic> sessionMetadata;
+  final SessionMetadata sessionMetadata;
 
   /// The index within the list.
   final int sessionDataIndex;
@@ -41,15 +44,15 @@ class SessionsListItem extends StatefulWidget {
   /// A callback function called when the title is updated.
   final VoidCallback onEditTitleCallbackFunction;
 
+  /// A callback function called when the keywords are updated.
+  final VoidCallback onEditKeywordsCallbackFunction;
+
   // A callback function called when editing the session data.
   final VoidCallback onEditPressedCallbackFunction;
 
   /// A callback function called when session data is retrieved before edition.
   final OnRetrievedSessionDataBeforeEditionCallbackFunctionType
   onRetrievedSessionDataBeforeEditionCallbackFunction;
-
-  /// A callback function called when the keywords are updated.
-  final OnKeywordsUpdatedCallbackFunctionType onKeywordsUpdatedCallbackFunction;
 
   /// A callback function called when the delete icon is interacted with.
   final VoidCallback onDeleteCallbackFunction;
@@ -62,9 +65,9 @@ class SessionsListItem extends StatefulWidget {
     required this.dashboardContext,
     required this.onCheckboxChangedCallbackFunction,
     required this.onEditTitleCallbackFunction,
+    required this.onEditKeywordsCallbackFunction,
     required this.onEditPressedCallbackFunction,
     required this.onRetrievedSessionDataBeforeEditionCallbackFunction,
-    required this.onKeywordsUpdatedCallbackFunction,
     required this.onDeleteCallbackFunction,
   });
 
@@ -79,29 +82,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
   // List of ideas present before deletion
   final List<String> _ideasList = [];
 
-  bool _previewEditMode = false;
-
-  // To clean
-  // Method used to update the keywords
-  void _onKeywordsUpdated(String? filePath) async {
-    // Splitting string into list, trimming whitespaces, and removing empty entries
-    final Set<String> updatedKeywords = _kwsEditTec.text
-        .split(",")
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toSet();
-
-    logd("ElevatedButton: onPressed: updatedKeywords: $updatedKeywords");
-
-    // Calling the parent callback function for state update
-    await widget.onKeywordsUpdatedCallbackFunction(
-      filePath: filePath,
-      updatedKeywords: updatedKeywords,
-    );
-
-    if (!mounted) return;
-    Navigator.of(context).pop();
-  }
+  bool previewEditMode = false;  
 
   // Method used to update the temporary file path used for session data sharing
   void _updateTmpFilePath(String tmpFilePathFromPreview) {
@@ -135,7 +116,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
   @override
   Widget build(BuildContext context) {
     // Gets the title
-    final String sessionTitle = widget.sessionMetadata[DashboardUtils.keyTitle];
+    final String sessionTitle = widget.sessionMetadata.title;
     // Modifies the title according to context (ca or gps)
     final String displayTitle =
         (widget.dashboardContext == DashboardUtils.gpsContext)
@@ -144,7 +125,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
 
     // Sorting keywords for display
     final Set<String> sortedKeywords =
-        Set<String>.from(widget.sessionMetadata[DashboardUtils.keyKeywords])
+        Set<String>.from(widget.sessionMetadata.keywords)
           ..toList().sort((a, b) {
             int comparison = a.toLowerCase().compareTo(b.toLowerCase());
             return comparison == 0 ? b.compareTo(a) : comparison;
@@ -183,7 +164,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                       ),
                       // Session date
                       Text(
-                        "(${widget.sessionMetadata[DashboardUtils.keyDate]})",
+                        "(${widget.sessionMetadata.date})",
                         key: Key("session-date-${widget.sessionDataIndex}"),
                         style: const TextStyle(
                           fontSize: 14,
@@ -194,18 +175,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                       const SizedBox(height: 4),
                       // For the edition of the keywords
                       GestureDetector(
-                        onTap: () => _showKeywordsEditSheet(
-                          context: context,
-                          dashboardContext: widget.dashboardContext,
-                          currentKeywords: widget
-                              .sessionMetadata[DashboardUtils.keyKeywords],
-                          filePath: widget
-                              .sessionMetadata[DashboardUtils.keyFilePath],
-                          kwsEditController: _kwsEditTec,
-                          onKeywordsUpdatedCallbackFunction:
-                              widget.onKeywordsUpdatedCallbackFunction,
-                          onKeywordsUpdated: _onKeywordsUpdated,
-                        ),
+                        onTap: widget.onEditKeywordsCallbackFunction,
                         child: Text(
                           "${AppLocalizations.of(context)?.dashboard_keywords ?? "Issue with the 'Keywords' label"} ${sortedKeywords.join(", ")}",
                           key: Key(
@@ -255,18 +225,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                     // To edit the keywords
                     IconButton(
                       icon: const Icon(Icons.style_rounded),
-                      onPressed: () => _showKeywordsEditSheet(
-                        context: context,
-                        dashboardContext: widget.dashboardContext,
-                        currentKeywords:
-                            widget.sessionMetadata[DashboardUtils.keyKeywords],
-                        filePath:
-                            widget.sessionMetadata[DashboardUtils.keyFilePath],
-                        kwsEditController: _kwsEditTec,
-                        onKeywordsUpdatedCallbackFunction:
-                            widget.onKeywordsUpdatedCallbackFunction,
-                        onKeywordsUpdated: _onKeywordsUpdated,
-                      ),
+                      onPressed: widget.onEditKeywordsCallbackFunction,
                       tooltip:
                           AppLocalizations.of(
                             context,
@@ -295,15 +254,20 @@ class _SessionsListItemState extends State<SessionsListItem> {
   void _showPreviewOverlay(
     BuildContext context,
     String dashboardContext,
-    Map<String, dynamic> sessionMetadata,
+    SessionMetadata sessionMetadata,
     ValueChanged<String> updateTmpFilePath,
   ) async {
 
-    String title = sessionMetadata[DashboardUtils.keyTitle];
-    String linkToExternalNotes = sessionMetadata[DashboardUtils.keyExternalNotes] ?? "";
+    String title = sessionMetadata.title;
+    // String linkToExternalNotes = sessionMetadata. ?? "";
     
     // Accessing the localized strings
     LocalizedDashboardStrings lds = .new(context);
+    late var sessionMetadataCA;
+    
+     if (widget.dashboardContext == DashboardUtils.caContext) {
+        sessionMetadataCA = sessionMetadata as SessionMetadataCA;
+     }
 
     await showGeneralDialog(
       context: context,
@@ -335,16 +299,17 @@ class _SessionsListItemState extends State<SessionsListItem> {
                       icon: const Icon(Icons.edit),
                       color: appBarWhite,
                       onPressed: () async {
-                        _previewEditMode = true;
+                        previewEditMode = true;
 
                         if (widget.dashboardContext ==
                             DashboardUtils.caContext) {
                           // Starts the session data editing
                           retrieveCASessionData(
                             context: context,
+                            sessionMetadata: sessionMetadata as SessionMetadataCA,
                             dashboardContext: DashboardUtils.caContext,
                             filePathWhenEdition:
-                                sessionMetadata[DashboardUtils.keyFilePath],
+                                sessionMetadata.filePath,
                             onRetrievedCASessionDataBeforeEditionCallbackFunction:
                                 widget
                                     .onRetrievedSessionDataBeforeEditionCallbackFunction,
@@ -355,8 +320,9 @@ class _SessionsListItemState extends State<SessionsListItem> {
                             DashboardUtils.gpsContext) {
                           retrieveGPSSessionData(
                             dashboardContext: dashboardContext,
+                            sessionMetadata: sessionMetadata as SessionMetadataGPS,
                             filePathWhenEdition:
-                                sessionMetadata[DashboardUtils.keyFilePath],
+                                sessionMetadata.filePath,
                             onRetrievedGPSSessionDataBeforeEditionCallbackFunction:
                                 widget
                                     .onRetrievedSessionDataBeforeEditionCallbackFunction,
@@ -409,7 +375,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                   physics: const BouncingScrollPhysics(),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: (sessionMetadata[DashboardUtils.keyFilePath] != null)
+                    child: (sessionMetadata.filePath != "")
                         ? (dashboardContext == DashboardUtils.caContext)
                               ?                               
                               Column(
@@ -425,21 +391,20 @@ class _SessionsListItemState extends State<SessionsListItem> {
                                     onPressed: () async
                                     {
                                       try{
-                                        await launchUrl(Uri.parse(linkToExternalNotes));
+                                        await launchUrl(Uri.parse(sessionMetadataCA.linkToExternalNotes!));
                                       }
                                       catch (err) {
                                         pu.printd("url_launcher threw an error: $err. ");
                                       }
                                     }, 
-                                    child: Text(linkToExternalNotes)
+                                    child: Text(sessionMetadataCA.linkToExternalNotes)
                                   ),
                                   const Divider(thickness: 3, color: Colors.black), 
                                   // preview data                                      
                                   CAPreview(
                                       context: context,
                                       pathToStoredData:
-                                          sessionMetadata[DashboardUtils
-                                              .keyFilePath],
+                                          sessionMetadata.filePath,
                                       caPreviewCallbackFunctionToUpdateTmpFilePath:
                                           updateTmpFilePath,
                                     )
@@ -447,8 +412,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                               )
                               : GPSPreview(
                                   gpsPreviewPathToStoredData:
-                                      sessionMetadata[DashboardUtils
-                                          .keyFilePath],
+                                      sessionMetadata.filePath,
                                   gpsPreviewIdeasStored: _ideasList,
                                   gpsPreviewCallbackFunctionToUpdateTmpFilePath:
                                       updateTmpFilePath,
@@ -470,13 +434,12 @@ class _SessionsListItemState extends State<SessionsListItem> {
 // Shares both the raw session file (CSV / TXT) and some metadata.
 Future<void> _shareSession(
   BuildContext context,
-  Map<String, dynamic> sessionMetadata,
+  SessionMetadata sessionMetadata,
   String tmpFilePath,
 ) async {
-  final String title = sessionMetadata[DashboardUtils.keyTitle] ?? "";
-  final String date = sessionMetadata[DashboardUtils.keyDate] ?? "";
-  final List<dynamic> keywords =
-      sessionMetadata[DashboardUtils.keyKeywords] ?? [];
+  final String title = sessionMetadata.title;
+  final String date = sessionMetadata.date;
+  final Set<dynamic> keywords = sessionMetadata.keywords;
 
   final String shareText =
       "Session: $title\n"
@@ -490,67 +453,4 @@ Future<void> _shareSession(
   );
 
   await SharePlus.instance.share(params);
-}
-
-// todo: to move/clean
-void _showKeywordsEditSheet({
-  required BuildContext context,
-  required String dashboardContext,
-  required List<dynamic> currentKeywords,
-  required String? filePath,
-  required TextEditingController kwsEditController,
-  required OnKeywordsUpdatedCallbackFunctionType
-  onKeywordsUpdatedCallbackFunction,
-  required ValueChanged<String?> onKeywordsUpdated,
-}) {
-  // Converting list to a comma-separated string for editing
-  kwsEditController.text = currentKeywords.join(", ");
-
-  showModalBottomSheet(
-    context: context,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-    isScrollControlled: true,
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 20,
-        right: 20,
-        top: 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            key: const Key("kwsDashboardEditField"),
-            controller: kwsEditController,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText:
-                  AppLocalizations.of(
-                    context,
-                  )?.dashboard_edit_keywords_sheet_label_text ??
-                  "Issue with the l10n for the 'Keywords Edition' label text",
-              labelStyle: const TextStyle(color: Colors.black),
-              hintText:
-                  AppLocalizations.of(
-                    context,
-                  )?.dashboard_edit_keywords_sheet_text_field_hint ??
-                  "Issue with the l10n for the 'Keywords Edition' text field hint",
-            ),
-            onSubmitted: (_) async => onKeywordsUpdated(filePath),
-          ),
-          const SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: () async => onKeywordsUpdated(filePath),
-            child: Text(
-              AppLocalizations.of(context)?.save_button_text ??
-                  "Issue with the l10n for the save_button text",
-              style: const TextStyle(color: Colors.black),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    ),
-  );
 }

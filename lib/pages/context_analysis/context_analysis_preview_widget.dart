@@ -2,6 +2,8 @@ import "dart:convert";
 import "dart:io";
 import "dart:typed_data";
 
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:path/path.dart" as path;
@@ -13,7 +15,6 @@ import "package:journeyers/l10n/localized_ca_other_strings.dart";
 import "package:journeyers/l10n/localized_dashboard_strings.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/_context_analysis_form_misc_constants.dart";
 import "package:journeyers/utils/generic/accessibility/accessibility_utils.dart";
-import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/dev/test_externalized_strings.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
@@ -46,6 +47,9 @@ class _CAPreviewState extends State<CAPreview> {
   // Getting the localized data
   LocalizedCAFormQuestions? lfq;
 
+  // Getting the provider instance
+  late SessionMetadataProvider<SessionMetadataCA> providerCA;
+
   bool _previewDataLoading = true;
   final Map<String, dynamic> _sectionsIndividual = {};
   final Map<String, dynamic> _sectionsGroup = {};
@@ -65,6 +69,8 @@ class _CAPreviewState extends State<CAPreview> {
 
     // Fetching the context for l10
     lfq = .new(widget.context);
+
+    
 
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("CAPreview");
@@ -92,13 +98,17 @@ class _CAPreviewState extends State<CAPreview> {
       await _perspectiveDataToDataStructures(perspectiveData);
     
       // Getting the link to the external notes
-      Map<String, dynamic> sessionDataRetrieved = await du.getSpecificDashboardMetadata
-      (
-        typeOfDashboardContext: DashboardUtils.caContext,
-        storedDatafilePath: widget.pathToStoredData
-      );
-      _linkToExternalNotes = sessionDataRetrieved[DashboardUtils.keyExternalNotes];
+      // Map<String, dynamic> sessionDataRetrieved = await du.getSpecificDashboardMetadata
+      // (
+      //   typeOfDashboardContext: DashboardUtils.caContext,
+      //   storedDatafilePath: widget.pathToStoredData
+      // );
+      // _linkToExternalNotes = sessionDataRetrieved[DashboardUtils.keyExternalNotes];
+      SessionMetadataCA specificMetadata = await providerCA.getSpecificSessionMetadata(filePath: widget.pathToStoredData);
+      _linkToExternalNotes = specificMetadata.linkToExternalNotes ?? "";
+
       logm("CAPreview: _fetchingData: _linkToExternalNotes", _linkToExternalNotes);
+      
 
     } catch (e, s) {
       pu.printd("Error: CAPreview: _fetchingData: $e: $s");

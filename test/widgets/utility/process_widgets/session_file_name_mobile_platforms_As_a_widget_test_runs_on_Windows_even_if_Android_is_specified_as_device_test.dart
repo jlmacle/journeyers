@@ -1,15 +1,36 @@
 import "dart:io";
 
 import "package:material_ui/material_ui.dart";
+
 import "package:flutter_test/flutter_test.dart";
 
+import "package:localstorage/localstorage.dart";
+import "package:path_provider_platform_interface/path_provider_platform_interface.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
-import "package:journeyers/pages/context_analysis/context_analysis_process.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_form.dart";
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+
 
 void main() {
-  const textFieldHintPart = "Please add the";
+  const textFieldHintPart = "Please add the"; // todo: localisation
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late SessionMetadataProvider<SessionMetadataCA> provider;
+
+  setUp(() async {
+    final tmp = await Directory.systemTemp.createTemp("journeyers_test");
+    PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
+    await initLocalStorage(); 
+
+    provider = SessionMetadataProvider<SessionMetadataCA>(
+      storage: localStorage,
+      storageKey: DashboardUtils.storageKeyCA,
+      fromJson: (json) => SessionMetadataCA.fromJson(json),
+    );
+  });
 
   group("SessionFileNameOnMobilePlatforms Tests: \n", () {
     // Important: As a widget test, runs on Windows, even if Android is selected as a device.
@@ -26,7 +47,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: CAProcess(
+              body: CAForm(
+                provider: provider,
                 caPageCallbackFunctionToRefreshThePage: () {},
                 caPageCallbackFunctionToSetFocusabilityOfBottomBarItems: (_) {},
               ),
@@ -61,7 +83,8 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: CAProcess(
+              body: CAForm(
+                provider: provider,
                 caPageCallbackFunctionToRefreshThePage: () {},
                 caPageCallbackFunctionToSetFocusabilityOfBottomBarItems: (_) {},
               ),

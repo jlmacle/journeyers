@@ -1,3 +1,5 @@
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/app_themes.dart";
@@ -8,35 +10,39 @@ import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/dev/placeholder_functions.dart";
 import "package:journeyers/l10n/app_localizations.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_process.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_form.dart";
 import "package:journeyers/utils/generic/accessibility/accessibility_utils.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/project_specific/global_keys/global_keys.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_page.dart";
 import "package:journeyers/widgets/utility/process/new_process_button.dart";
+import "package:provider/provider.dart";
 
 
 /// {@category Pages}
 /// {@category Context analysis}
 /// The root page for the context analysis sessions.
-/// The context analysis page embeds a [DashboardPage] widget and/or a [CAProcess] widget.
-class CAPage extends StatefulWidget 
+/// The context analysis page embeds a [DashboardPage] widget and/or a [CAForm] widget.
+class CAPageScreen extends StatefulWidget 
 {
   /// An "expansion tile folded/unfolded"-related callback function for the parent widget, to enhance the tab navigation.
   final ValueChanged<bool> homepageCallbackFunctionToSetFocusabilityOfBottomBarItems;
 
-  const CAPage
+  const CAPageScreen
   ({
     super.key,
     this.homepageCallbackFunctionToSetFocusabilityOfBottomBarItems = placeHolderVoidFunctionBool
   });
 
   @override
-  State<CAPage> createState() => CAPageState();
+  State<CAPageScreen> createState() => CAPageScreenState();
 }
 
-class CAPageState extends State<CAPage> 
+class CAPageScreenState extends State<CAPageScreen> 
 { 
+  late SessionMetadataProvider<SessionMetadataCA> provider;
+
+
   // ─── EDITION related data ───────────────────────────────────────
   // Values for the CA Form at edition time
   DTOCAForm? _dtoCAFormWhenEdition;
@@ -54,7 +60,15 @@ class CAPageState extends State<CAPage>
   // if an edition is in progress
   bool _isSessionDataBeingEdited = false;
 
+  // ─── PROVIDER related data and methods ───────────────────────────────────────
+
+  Future<void> _loadData() async {
+    // Loading stored metadata list and keyword set building
+    await provider.loadStoredMetadataListAndBuildKeywordSet();
+  }
+
   // ─── RUNTIME DATA related data and methods ───────────────────────────────────────
+
   // if runtime data is being loaded
   bool _runtimeDataLoading = true;
   // if the modal was acknowledged at app first run 
@@ -193,7 +207,7 @@ class CAPageState extends State<CAPage>
   } 
 
   @override
-  void didUpdateWidget(covariant CAPage oldWidget) {
+  void didUpdateWidget(covariant CAPageScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widgetSequenceDebug) pu.printdLine();
@@ -207,9 +221,16 @@ class CAPageState extends State<CAPage>
     
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("CAPage");
+
+    // Ref: listen: false is necessary to be able to call Provider.of inside [State.initState] 
+    provider = Provider.of<SessionMetadataProvider<SessionMetadataCA>>(context, listen: false);
+
+    // loading the data (microtask to let the build finish before the notifyListeners call)
+    Future.microtask(_loadData);
     
     // Getting the values for _firstRunModalAcknowledged, _caSessionDataSaved
     getRuntimeData();
+
   }  
 
   @override
@@ -232,7 +253,7 @@ class CAPageState extends State<CAPage>
           else ...
           [
             // IF CA DATA STORED: Checking if context analysis session data has been stored
-            if (_caSessionDataSaved!) ...
+            if (_caSessionDataSaved! && provider.completeMetadataList.isNotEmpty) ...
             [
               // If so, a screen-wide rectangle, with an invite to start a new context analysis
               NewProcessButton
@@ -260,7 +281,7 @@ class CAPageState extends State<CAPage>
                 child: DashboardPage
                 (
                   dashboardContext: DashboardUtils.caContext,
-                  dashboardFilteringByKeywordsKey: dashboardFilteringByKeywordsKeyCA,
+                  provider: provider,
                   onAllSessionFilesDeletedContextPageCallbackFunction: onAllSessionFilesDeleted,
                   onRetrievedSessionDataBeforeEditionCallbackFunction: 
                   ({
@@ -301,9 +322,10 @@ class CAPageState extends State<CAPage>
                 Focus
                 (
                   focusNode: _caProcessFocusNode,
-                  child: CAProcess
+                  child: CAForm
                   (
                     key: caProcessKey, 
+                    provider: provider,
                     isSessionDataBeingEdited: _isSessionDataBeingEdited,  
                     titleWhenEdition: _titleWhenEdition, 
                     keywordsWhenEdition:  _keywordsWhenEdition, 

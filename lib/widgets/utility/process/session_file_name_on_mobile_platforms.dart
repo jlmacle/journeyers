@@ -1,6 +1,8 @@
 import "dart:io";
 
 
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 
@@ -21,6 +23,11 @@ import "package:journeyers/widgets/custom/interaction_and_inputs/custom_text_fie
 /// {@category Process}
 /// A widget used for selecting a folder to save session files, defining a file name, and saving a session file, on mobile platforms.
 class SessionFileNameOnMobilePlatforms extends StatefulWidget {
+
+  /// The [SessionMetadataProvider] instance for the dashboard.
+  final SessionMetadataProvider<SessionMetadata>? provider;
+
+
   /// A boolean used to override blacklist check temporarily
   /// (e.g. if a file name has been pre-loaded for a session data edition,
   /// to be able to save data using the same file name).
@@ -42,13 +49,14 @@ class SessionFileNameOnMobilePlatforms extends StatefulWidget {
   final ValueChanged<String> onFileNameSubmittedProcessCallbackFunction;
 
   /// A callback function called to save session data and metadata.
-  final VoidCallback parentCallbackFunctionToSaveDataAndMetadata;
+  final ValueChanged<bool> parentCallbackFunctionToSaveDataAndMetadata;
 
   /// A parameter used for different reasons, e.g. to pass a file path related to a file name being loaded.
   final Object? versatileParameter;
 
   const SessionFileNameOnMobilePlatforms({
     super.key,
+    this.provider,
     this.isBlacklistingToBeOverridenTemporarily = false,
     this.isExistentFileNamePreLoaded = false,
     this.textFieldContext,
@@ -169,8 +177,9 @@ class _SessionFileNameOnMobilePlatformsState
               widget.onFileNameSubmittedProcessCallbackFunction(value);
 
               if (value.isNotEmpty) {
-                // Saving data
-                widget.parentCallbackFunctionToSaveDataAndMetadata();
+                // Saving metadata and data
+                // todo edition bool
+                widget.parentCallbackFunctionToSaveDataAndMetadata(widget.isExistentFileNamePreLoaded);
                 await rtdu.reload();
               }
             },

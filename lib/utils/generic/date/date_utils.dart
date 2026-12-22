@@ -26,5 +26,29 @@ class DateUtils
     final regex = RegExp(r"[^\p{L}\p{N},:]", unicode: true);  
     return input.replaceAll(regex, " ");
   }
+
+  
+  /// Method used to parse a French or US English date to ISO 8601.
+  /// Tries the French format first, then falls back to US English.
+  /// Returns the ISO 8601 string, or throws a [FormatException] if neither
+  /// format matches.
+  static String toIso8601(String input) {
+    var frFormat = DateUtils.frFormat;
+    var enFormat = DateUtils.enFormat;
+
+    DateTime parsed;
+    try {
+      parsed = frFormat.parseStrict(input);
+    } on FormatException {
+      try {
+        parsed = enFormat.parseStrict(input);
+      } on FormatException {
+        throw FormatException(
+          "DashboardUtils: toIso8601: unrecognized date format: ->$input<-"
+        );
+      }
+    }
+    return parsed.toIso8601String();
+  }
 }
 
