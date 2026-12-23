@@ -17,6 +17,8 @@ class PathProviderPlatformRedirectForTesting extends PathProviderPlatform {
 
   @override
   Future<String?> getApplicationSupportPath() async => _path;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => _path;
 }
 
 /// {@category Utils - Generic}

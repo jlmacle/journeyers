@@ -1,12 +1,11 @@
 import "dart:convert";
 
-
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:localstorage/localstorage.dart";
 
-
+import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 
 class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   final LocalStorage storage;
@@ -176,7 +175,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
     _pathKwsSetBeforeNextOccurenceUpdate.remove(sessionMetadata.filePath);
 
     // data file deletion todo
-    // await deleteFile(filePath: sessionMetadata.filePath);
+    await fu.deleteFile(sessionMetadata.filePath);
 
     // filtered/sorted list update
     await updateDisplayedMetadataListFilteringAndApplyLastSort();

@@ -76,8 +76,6 @@ class DashboardUtils {
       logd("Unexpected type of dashboard context", typeOfDashboardContext);
     }
 
-    print("fileName: $fileName");
-
     File sessionFile = File("$path/$fileName");
     if (!sessionFile.existsSync()) {
       sessionFile.createSync();
@@ -187,7 +185,7 @@ class DashboardUtils {
       typeOfDashboardContext: typeOfDashboardContext,
     );
     String fileContent = sessionFile.readAsStringSync();
-    print("fileContent: $fileContent");
+
     // Empty list if null, at least for testing purposes
     sessionData = jsonDecode(fileContent) ?? [];
     sessionData = sessionData.reversed.toList();
