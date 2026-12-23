@@ -1,6 +1,8 @@
+import "package:collection/collection.dart";
+
 import "package:material_ui/material_ui.dart";
 
-import "package:collection/collection.dart";
+import "package:provider/provider.dart";
 
 import "package:journeyers/app_themes.dart";
 import "package:journeyers/debug_constants.dart";
@@ -19,7 +21,7 @@ import "package:journeyers/widgets/utility/dashboard/models_and_providers/sessio
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
-import "package:provider/provider.dart";
+
 
 /// {@category Utility widgets}
 /// {@category Dashboard}
@@ -63,8 +65,7 @@ class DashboardPageState extends State<DashboardPage> {
     if (widgetSequenceDebug) pu.printd("DashboardPage: didUpdateWidget");
 
     _sessionsMetadataSelectedForDeletion.clear();
-    print("DashboardPageState: didUpdateWidget: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
-  
+   
   }
 
   @override
@@ -75,8 +76,7 @@ class DashboardPageState extends State<DashboardPage> {
     if (widgetSequenceDebug) pu.printd("DashboardPage");
 
     _sessionsMetadataSelectedForDeletion.clear();
-    print("DashboardPageState: initState: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
-  }
+   }
 
   // ─── DELETION OF SINGLE SESSION DATA related data and methods ───────────────────────────────────────
   List<String> _sessionsMetadataSelectedForDeletion = [];  
@@ -94,12 +94,9 @@ class DashboardPageState extends State<DashboardPage> {
 
   // Method used to update the session title
   Future<void> _sessionTitleUpdate(SessionMetadata sessionMetadata,String newTitle) async {
-    print("_sessionTitleUpdate");
     // Getting the localized strings
     LocalizedDashboardStrings lds = .new(context);
     String previousTitle = sessionMetadata.title;
-    print("previousTitle: $previousTitle");
-    print("newTitle: $newTitle");
     sessionMetadata.setTitle(newTitle);     
     await widget.provider.addOrUpdateSessionMetadata(sessionMetadata);
 
@@ -321,8 +318,29 @@ class DashboardPageState extends State<DashboardPage> {
                     );
                   }
                 },
-            onDeleteCallbackFunction: () async =>
-                widget.provider.removeSessionMetadataWithFilePath(filePath),
+            onDeleteCallbackFunction: () async {
+                await widget.provider.removeSessionMetadataWithFilePath(filePath);
+                // if empty list, ca page refresh
+                if (widget.provider.completeMetadataList.isEmpty) {
+                  print("widget.provider!.completeMetadataList.isEmpty");
+                  var dashboardContext = "";
+                  if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
+                    dashboardContext = DashboardUtils.caContext;
+                  }
+                  else if (widget.provider is SessionMetadataProvider<SessionMetadataGPS>){
+                    dashboardContext = DashboardUtils.gpsContext;
+                  }
+                  else {
+                    throw Exception("DashboardDeletionByBulkState: _sessionsMetadataSelectedDelete: Unexpected type for widget.provider: ${widget.provider}");
+                  }
+
+                  // resetWasSessionDataSavedStatus to false
+                  await rtdu.resetWasSessionDataSavedStatus(context: dashboardContext);
+
+                  // no data to display: refreshing the CA page
+                  widget.onAllSessionFilesDeletedContextPageCallbackFunction();
+                }
+            }
           );
         }, childCount: filteredSortedMetadataList?.length ?? 0),
       ),
@@ -334,6 +352,7 @@ class DashboardPageState extends State<DashboardPage> {
     print("DashboardPageState: build: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
 
     List<SessionMetadata> filteredSortedMetadataList;
+
     if (widget.dashboardContext == DashboardUtils.caContext) {
       print("m.displayedMetadataList.toList()");
       filteredSortedMetadataList 

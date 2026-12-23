@@ -1,9 +1,5 @@
 import "dart:io";
 
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/app_themes.dart";
@@ -12,6 +8,10 @@ import "package:journeyers/l10n/localized_dashboard_strings.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 
 /// {@category Utility widgets}
 /// {@category Dashboard}
@@ -65,7 +65,7 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
 
     // deleting from the provider
     print("file paths?: ${widget.sessionsMetadataSelectedForDeletion!}");
-    widget.provider!.removeSessionMetadataBulk(widget.sessionsMetadataSelectedForDeletion!);
+    await widget.provider!.removeSessionMetadataBulk(widget.sessionsMetadataSelectedForDeletion!);
 
     // re-building the dashboard for display list refresh
     widget.dashboardCallbackFunctionToRefreshTheSessionsList();
@@ -105,16 +105,6 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
       // no data to display: refreshing the CA page
       widget.onAllSessionFilesDeletedContextPageCallbackFunction();
 
-      // refreshing the page, to re-start in the process page
-      // if (dashboardContext == DashboardUtils.caContext) {
-      //   print("caPageKey.currentState?.onAllSessionFilesDeleted()");
-      //   caPageKey.currentState?.onAllSessionFilesDeleted();
-
-      // } else if (dashboardContext == DashboardUtils.gpsContext) {
-      //   gpsPageKey.currentState?.gpsOnAllSessionsDataDeleted();
-      // } else {
-      //   pu.printd("Error: Unexpected context: ->${dashboardContext}<-");
-      // }
     }
     // 2. ELSE: SOME SESSION DATA LEFT AND TO REFRESH
     else {
