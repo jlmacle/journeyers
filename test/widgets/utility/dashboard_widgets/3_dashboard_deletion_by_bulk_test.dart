@@ -1,34 +1,40 @@
+import "dart:io";
+
 import "package:material_ui/material_ui.dart";
+
 import "package:flutter_test/flutter_test.dart";
+
+import "package:localstorage/localstorage.dart";
+import "package:path_provider_platform_interface/path_provider_platform_interface.dart";
 
 import "package:journeyers/app_themes.dart";
 import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/3_dashboard_deletion_by_bulk.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+
 
 void main() {
-  // Test metadata
-  final sessionsMetadata = [
-    {
-      DashboardUtils.keyTitle: "Session 1",
-      DashboardUtils.keyFilePath: "path/1",
-    },
-    {
-      DashboardUtils.keyTitle: "Session 2",
-      DashboardUtils.keyFilePath: "path/2",
-    },
-  ];
+  late SessionMetadataProvider<SessionMetadataCA> provider;
+  List<String>? _pathsOfSessionsMetadataSelectedForDeletion;
 
-  List<dynamic>? sessionsMetadataAll;
-  List<dynamic>? sessionsMetadataFiltered;
-  List<dynamic>? sessionsMetadataSelectedForDeletion;
+  setUp(() async {
+    // to avoid No implementation found for method getApplicationDocumentsDirectory on channel plugins.flutter.io/path_provider
+    final tmp = await Directory.systemTemp.createTemp("journeyers_test");
+    PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
+   
+    await initLocalStorage();
+    provider = SessionMetadataProvider<SessionMetadataCA>(
+      storage: localStorage,
+      storageKey: DashboardUtils.storageKeyCA,
+      fromJson: (json) => SessionMetadataCA.fromJson(json),
+    );
 
-  setUp(() {
-    sessionsMetadataAll = List.from(sessionsMetadata);
-    sessionsMetadataFiltered = List.from(sessionsMetadata);
-    sessionsMetadataSelectedForDeletion = [
+    _pathsOfSessionsMetadataSelectedForDeletion = [
       "path/1",
-    ]; // Session selected by default
+    ]; 
   });
 
   Widget createWidgetUnderTest({
@@ -43,14 +49,12 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: DashboardDeletionByBulk(
-          dashboardContext: context,
+          provider: provider,
           areSessionsForDeletion: areSessionsForDeletion,
-          sessionsMetadataAll: sessionsMetadataAll!,
-          sessionsMetadataFiltered: sessionsMetadataFiltered!,
-          sessionsMetadataSelectedForDeletion:
-              sessionsMetadataSelectedForDeletion!,
-          dashboardCallbackFunctionToRefreshTheSessionsList: () {},
-          dashboardFilteringByKeywordsKey: GlobalKey(),
+          pathsOfSessionsMetadataSelectedForDeletion: _pathsOfSessionsMetadataSelectedForDeletion!, 
+          dashboardCallbackFunctionToRefreshTheSessionsList: () {  }, 
+          dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion: () {  }, 
+          onAllSessionFilesDeletedContextPageCallbackFunction: () {  },
         ),
       ),
     );
@@ -60,7 +64,7 @@ void main() {
     testWidgets("Empty selection color is transparent", (
       WidgetTester tester,
     ) async {
-      sessionsMetadataSelectedForDeletion = [];
+      _pathsOfSessionsMetadataSelectedForDeletion = [];
       await tester.pumpWidget(
         createWidgetUnderTest(areSessionsForDeletion: false),
       );
