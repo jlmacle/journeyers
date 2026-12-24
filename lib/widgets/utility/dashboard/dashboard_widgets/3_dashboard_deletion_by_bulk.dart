@@ -26,7 +26,7 @@ class DashboardDeletionByBulk extends StatefulWidget {
   final bool areSessionsForDeletion;
 
   /// List containing the sessions selected for deletion metadata.
-  final List<String>? sessionsMetadataSelectedForDeletion;
+  final List<String>? pathsOfSessionsMetadataSelectedForDeletion;
 
   /// Callback function used to refresh the sessions displayed.
   final VoidCallback dashboardCallbackFunctionToRefreshTheSessionsList;
@@ -41,7 +41,7 @@ class DashboardDeletionByBulk extends StatefulWidget {
     super.key,
     required this.provider,
     required this.areSessionsForDeletion,
-    required this.sessionsMetadataSelectedForDeletion,
+    required this.pathsOfSessionsMetadataSelectedForDeletion,
     required this.dashboardCallbackFunctionToRefreshTheSessionsList,
     required this.dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion, 
     required this.onAllSessionFilesDeletedContextPageCallbackFunction
@@ -64,8 +64,8 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     LocalizedDashboardStrings lds = .new(context);
 
     // deleting from the provider
-    print("file paths?: ${widget.sessionsMetadataSelectedForDeletion!}");
-    await widget.provider!.removeSessionMetadataBulk(widget.sessionsMetadataSelectedForDeletion!);
+    print("file paths?: ${widget.pathsOfSessionsMetadataSelectedForDeletion!}");
+    await widget.provider!.removeSessionMetadataBulk(widget.pathsOfSessionsMetadataSelectedForDeletion!);
 
     // re-building the dashboard for display list refresh
     widget.dashboardCallbackFunctionToRefreshTheSessionsList();
@@ -153,11 +153,11 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     LocalizedDashboardStrings lds = .new(context);
 
     var bulkDeletionTextEnd = "";
-    if (widget.sessionsMetadataSelectedForDeletion?.length == 1) {
+    if (widget.pathsOfSessionsMetadataSelectedForDeletion?.length == 1) {
       bulkDeletionTextEnd = "1 item";
     } else {
       bulkDeletionTextEnd =
-          "${widget.sessionsMetadataSelectedForDeletion?.length} items";
+          "${widget.pathsOfSessionsMetadataSelectedForDeletion?.length} items";
     }
 
     return Semantics(
