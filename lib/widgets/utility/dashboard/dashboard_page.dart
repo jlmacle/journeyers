@@ -64,7 +64,7 @@ class DashboardPageState extends State<DashboardPage> {
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardPage: didUpdateWidget");
 
-    _sessionsMetadataSelectedForDeletion.clear();
+    _pathsOfSessionsMetadataSelectedForDeletion.clear();
    
   }
 
@@ -75,11 +75,11 @@ class DashboardPageState extends State<DashboardPage> {
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardPage");
 
-    _sessionsMetadataSelectedForDeletion.clear();
+    _pathsOfSessionsMetadataSelectedForDeletion.clear();
    }
 
   // ─── DELETION OF SINGLE SESSION DATA related data and methods ───────────────────────────────────────
-  List<String> _sessionsMetadataSelectedForDeletion = [];  
+  List<String> _pathsOfSessionsMetadataSelectedForDeletion = [];  
 
   // ─── EDITION OF SESSION DATA ───────────────────────────────────────
   final TextEditingController _titleTec = .new();
@@ -162,14 +162,14 @@ class DashboardPageState extends State<DashboardPage> {
             sessionMetadata: sessionMetadata,
             sessionDataIndex: index,
             dashboardContext: widget.dashboardContext,
-            isChecked: _sessionsMetadataSelectedForDeletion.contains(filePath),
+            isChecked: _pathsOfSessionsMetadataSelectedForDeletion.contains(filePath),
             onCheckboxChangedCallbackFunction: (bool? value) {
               setState(() {
                 if (value == true) {
-                  _sessionsMetadataSelectedForDeletion.add(filePath);
+                  _pathsOfSessionsMetadataSelectedForDeletion.add(filePath);
                 } else {
-                  _sessionsMetadataSelectedForDeletion.remove(filePath);
-                  print("SessionsListItem: after remove: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
+                  _pathsOfSessionsMetadataSelectedForDeletion.remove(filePath);
+                  print("SessionsListItem: after remove: _sessionsMetadataSelectedForDeletion: $_pathsOfSessionsMetadataSelectedForDeletion");
 
                 }
               });
@@ -349,18 +349,18 @@ class DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    print("DashboardPageState: build: _sessionsMetadataSelectedForDeletion: $_sessionsMetadataSelectedForDeletion");
+    print("DashboardPageState: build: _sessionsMetadataSelectedForDeletion: $_pathsOfSessionsMetadataSelectedForDeletion");
 
     List<SessionMetadata> filteredSortedMetadataList;
 
     if (widget.dashboardContext == DashboardUtils.caContext) {
-      print("m.displayedMetadataList.toList()");
+      print("m.displayedMetadataList.toList(): CA");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.displayedMetadataList.toList());
       print("filteredSortedMetadataList: $filteredSortedMetadataList");
     }
     else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-      print("m.displayedMetadataList.toList()");
+      print("m.displayedMetadataList.toList(): GPS");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.displayedMetadataList.toList());  
       print("filteredSortedMetadataList: $filteredSortedMetadataList");  
@@ -404,13 +404,13 @@ class DashboardPageState extends State<DashboardPage> {
             child: DashboardDeletionByBulk(
               provider: widget.provider,
               areSessionsForDeletion:
-                  _sessionsMetadataSelectedForDeletion.isNotEmpty,
-              sessionsMetadataSelectedForDeletion:
-                  _sessionsMetadataSelectedForDeletion,
+                  _pathsOfSessionsMetadataSelectedForDeletion.isNotEmpty,
+              pathsOfSessionsMetadataSelectedForDeletion:
+                  _pathsOfSessionsMetadataSelectedForDeletion,
               dashboardCallbackFunctionToRefreshTheSessionsList:
                         _refreshDashboard, 
               dashboardCallbackFunctionToNotifyDashboardOfBulkDeletion: () {  
-                            _sessionsMetadataSelectedForDeletion.clear();
+                            _pathsOfSessionsMetadataSelectedForDeletion.clear();
               },
               onAllSessionFilesDeletedContextPageCallbackFunction: widget.onAllSessionFilesDeletedContextPageCallbackFunction
             ),

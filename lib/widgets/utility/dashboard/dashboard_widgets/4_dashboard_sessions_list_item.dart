@@ -1,6 +1,3 @@
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:share_plus/share_plus.dart";
@@ -18,6 +15,9 @@ import "package:journeyers/utils/generic/dev/type_defs.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_helper_functions.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 
 // Used to store a temporary file path used for session data sharing.
 String tmpFilePath = "";
@@ -263,11 +263,22 @@ class _SessionsListItemState extends State<SessionsListItem> {
     
     // Accessing the localized strings
     LocalizedDashboardStrings lds = .new(context);
-    late var sessionMetadataCA;
+    late SessionMetadataCA sessionMetadataCA;
+    late SessionMetadataGPS sessionMetadataGPS;
     
      if (widget.dashboardContext == DashboardUtils.caContext) {
         sessionMetadataCA = sessionMetadata as SessionMetadataCA;
      }
+     else if (widget.dashboardContext == DashboardUtils.gpsContext)
+     {
+        sessionMetadataGPS = sessionMetadata as SessionMetadataGPS;
+     }
+     else {
+      logd(
+        "Error: Unexpected type of dashboard context",
+        widget.dashboardContext,
+      );
+    }
 
     await showGeneralDialog(
       context: context,
@@ -371,6 +382,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
               ),
               body: SafeArea(
                 child: SingleChildScrollView(
+                  // to clean
                   key: const Key("context-analysis-preview-scrollview"),
                   physics: const BouncingScrollPhysics(),
                   child: Padding(
@@ -397,7 +409,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                                         pu.printd("url_launcher threw an error: $err. ");
                                       }
                                     }, 
-                                    child: Text(sessionMetadataCA.linkToExternalNotes)
+                                    child: Text(sessionMetadataCA.linkToExternalNotes!)
                                   ),
                                   const Divider(thickness: 3, color: Colors.black), 
                                   // preview data                                      
