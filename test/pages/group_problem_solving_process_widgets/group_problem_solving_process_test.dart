@@ -1,6 +1,7 @@
 // ignore: file_names
 
 import "package:material_ui/material_ui.dart";
+
 import "package:flutter_test/flutter_test.dart";
 
 import "package:journeyers/debug_constants.dart";
@@ -11,7 +12,6 @@ import "package:journeyers/pages/group_problem_solving/group_problem_solving_pro
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/5_group_problem_solving_ideas_list.dart";
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/_group_problem_solving_externalized_variables.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
-
 
 void main() {
   Future<void> pumpGPSProcess(WidgetTester tester) async {
@@ -26,7 +26,8 @@ void main() {
         home: Scaffold(
           body: GPSProcess(
             dtoGPSFormWhenEdition: null,
-            parentCallbackFunctionToRefreshTheGPSPage: () {},
+            parentCallbackFunctionToRefreshTheGPSPage: () {}, 
+            provider: null,
           ),
         ),
       ),
