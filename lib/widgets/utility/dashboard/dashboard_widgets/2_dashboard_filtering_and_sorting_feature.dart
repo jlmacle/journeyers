@@ -21,13 +21,13 @@ class DashboardSortingAndFilteringFeature extends StatefulWidget {
   final SessionMetadataProvider<SessionMetadata>? provider;
 
   // A callback function called to refresh the dashboard
-  final VoidCallback dashboardCallbackFunctionToRefreshTheWidget;
+  final VoidCallback dashboardCallbackFunctionToRefreshTheDashboard;
 
   const DashboardSortingAndFilteringFeature({
     super.key,
     required this.dashboardContext,
     required this.provider,
-    required this.dashboardCallbackFunctionToRefreshTheWidget
+    required this.dashboardCallbackFunctionToRefreshTheDashboard
   });
 
   @override
@@ -66,11 +66,11 @@ class _DashboardSortingAndFilteringFeatureState
                 children: [
                   // Sorting by title
                   DashboardSortingByTitle(
-                    provider: widget.provider!,
+                    provider: widget.provider,
                   ),
                   // Sorting by date
                   DashboardSortingByDate(
-                    provider: widget.provider!,
+                    provider: widget.provider,
                   ),
                 ],
               ),
@@ -94,7 +94,7 @@ class _DashboardSortingAndFilteringFeatureState
           provider: widget.provider,
           /// The context of the dashboard (context analyses or group problem-solving sessions).
           dashboardContext: widget.dashboardContext,
-          dashboardCallbackFunctionToRefreshTheWidget: widget.dashboardCallbackFunctionToRefreshTheWidget
+          dashboardCallbackFunctionToRefreshTheDashboard: widget.dashboardCallbackFunctionToRefreshTheDashboard
         ),
       ],
     );

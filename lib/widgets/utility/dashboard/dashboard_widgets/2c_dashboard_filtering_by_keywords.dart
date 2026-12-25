@@ -21,13 +21,13 @@ class DashboardFilteringByKeywords extends StatefulWidget {
   final SessionMetadataProvider<SessionMetadata>? provider;
 
   /// A callback function called to refresh the dashboard
-  final VoidCallback dashboardCallbackFunctionToRefreshTheWidget;
+  final VoidCallback dashboardCallbackFunctionToRefreshTheDashboard;
 
   const DashboardFilteringByKeywords({
     super.key,
     required this.dashboardContext,
     required this.provider,
-    required this.dashboardCallbackFunctionToRefreshTheWidget
+    required this.dashboardCallbackFunctionToRefreshTheDashboard
   });
 
   @override
@@ -38,13 +38,13 @@ class DashboardFilteringByKeywords extends StatefulWidget {
 class DashboardFilteringByKeywordsState
     extends State<DashboardFilteringByKeywords> {
  
-  late Set<String> selectedKeywordsSet;
+  late Set<String>? selectedKeywordsSet;
 
   @override
   void initState() {
     super.initState();
 
-     selectedKeywordsSet = widget.provider!.selectedKeywordsSet;
+     selectedKeywordsSet = widget.provider?.selectedKeywordsSet;
 
     if (widgetSequenceDebug) pu.printdLine();
     if (widgetSequenceDebug) pu.printd("DashboardFilteringByKeywords");
@@ -82,12 +82,12 @@ Widget _filterChipGenerator(String kw, SessionMetadataProvider<SessionMetadata> 
     return 
     FilterChip(
       label: Text(kw),
-      selected: selectedKeywordsSet.contains(kw),
+      selected: selectedKeywordsSet?.contains(kw) ?? false,
       onSelected: //toggling
       (value) async {
         await provider.updateKeywordSelection(kw);
         setState(() {}); // for the check mark
-        widget.dashboardCallbackFunctionToRefreshTheWidget(); // to call build() in the dashboard
+        widget.dashboardCallbackFunctionToRefreshTheDashboard(); // to call build() in the dashboard
       },
     );
   }
