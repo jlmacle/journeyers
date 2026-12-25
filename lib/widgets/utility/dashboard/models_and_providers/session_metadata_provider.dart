@@ -47,12 +47,6 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   bool? get isSortedAtoZ => _isSortedAtoZ;
   bool get isSortedNewestFirst => _isSortedNewestFirst;
 
-  // Setters
-  set isSortedAtoZ(bool? isSortedAtoZ)
-    { _isSortedAtoZ = isSortedAtoZ;}
-  set isSortedNewestFirst(bool isSortedNewestFirst)
-    { _isSortedNewestFirst = isSortedNewestFirst;}
-
   // Constructor
   SessionMetadataProvider
   ({

@@ -13,7 +13,7 @@ import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 class DashboardSortingByTitle extends StatefulWidget {
 
   /// The [SessionMetadataProvider] instance for the dashboard.
-  final SessionMetadataProvider<SessionMetadata> provider;
+  final SessionMetadataProvider<SessionMetadata>? provider;
 
   const DashboardSortingByTitle({
     super.key,
@@ -50,7 +50,7 @@ class _DashboardSortingByTitleState extends State<DashboardSortingByTitle> {
           "${lds.sortByTitleLabel} (${(isSortedAtoZ?? true) ? "A to Z" : "Z to A" })",
       child: TextButton.icon (
                 onPressed: () async { 
-                  await widget.provider.updateSortAtoZAndNotifyListeners(isSortedAtoZ: (isSortedAtoZ?? true)); 
+                  await widget.provider?.updateSortAtoZAndNotifyListeners(isSortedAtoZ: (isSortedAtoZ?? true)); 
                   setState(() {
                     isSortedAtoZ = !(isSortedAtoZ?? true);
                   });                    

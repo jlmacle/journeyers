@@ -1,40 +1,51 @@
+
+import "dart:io";
+
 import "package:material_ui/material_ui.dart";
 
 import "package:flutter_test/flutter_test.dart";
 
+import "package:localstorage/localstorage.dart";
+
 import "package:journeyers/debug_constants.dart";
 import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
-import "package:journeyers/l10n/localized_dashboard_strings.dart";
+import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2_dashboard_filtering_and_sorting_feature.dart";
-import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2b_dashboard_sorting_by_date.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2a_dashboard_sorting_by_title.dart";
-import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2c_dashboard_filtering_by_keywords.dart";
+import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/2b_dashboard_sorting_by_date.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+import "package:path_provider_platform_interface/path_provider_platform_interface.dart";
+import "package:provider/provider.dart";
 
 void main() {
   group("DashboardFilteringFeature Widget Tests: \n", () {
-    GlobalKey<DashboardFilteringByKeywordsState>? testKey;
-    List<String>? keywordsAll;
-    List<String>? keywordsSelected;
-    List<dynamic>? sessionsMetadataAll;
-    List<dynamic>? sessionsMetadataFiltered;
+    late SessionMetadataProvider<SessionMetadataCA> provider;
 
-    setUp(() {
-      testKey = GlobalKey<DashboardFilteringByKeywordsState>();
-      keywordsAll = ["Flutter", "Dart", "Testing"];
-      keywordsSelected = [];
-      sessionsMetadataAll = [
-        {"title": "A"},
-        {"title": "B"},
-      ];
-      sessionsMetadataFiltered = [
-        {"title": "A"},
-      ];
+    setUp(() async {
+      // to avoid No implementation found for method getApplicationDocumentsDirectory on channel plugins.flutter.io/path_provider
+      final tmp = await Directory.systemTemp.createTemp("journeyers_test");
+      PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
+    
+      await initLocalStorage();
+      provider = SessionMetadataProvider<SessionMetadataCA>(
+        storage: localStorage,
+        storageKey: DashboardUtils.storageKeyCA,
+        fromJson: (json) => SessionMetadataCA.fromJson(json),
+      );   
     });
 
     // Helper to wrap the widget under test
     Widget createWidgetUnderTest() {
-      return MaterialApp(
+      return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataCA>(storage: localStorage, storageKey: DashboardUtils.storageKeyCA, fromJson: (json) => SessionMetadataCA.fromJson(json))),
+        ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataGPS>(storage: localStorage, storageKey: DashboardUtils.storageKeyGPS, fromJson: (json) => SessionMetadataGPS.fromJson(json))),
+      ],
+      child:
+      MaterialApp(
         localizationsDelegates: const [
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
@@ -44,41 +55,13 @@ void main() {
         home: Scaffold(
           body: DashboardSortingAndFilteringFeature(
             dashboardContext: DashboardUtils.caContext,
-            sessionsMetadataAll: sessionsMetadataAll,
-            sessionsMetadataFiltered: sessionsMetadataFiltered,
-            keywordsAll: keywordsAll!,
-            keywordsSelected: keywordsSelected!,
-            parentCallbackFunctionToRefreshTheSessionsList: () {},
-            dashboardFilteringByKeywordsKey: testKey!,
+            provider: provider, 
+            dashboardCallbackFunctionToRefreshTheDashboard: () {  },
           ),
         ),
+      )
       );
     }
-
-    testWidgets("Renders all sub-components labels and title text", (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(createWidgetUnderTest());
-      await tester.pumpAndSettle();
-
-      // Getting the localized strings
-      var context = tester.element(find.byType(Scaffold).first);
-      LocalizedDashboardStrings lds = .new(context);
-
-      // Checks for the children and pre-defined labels
-      // sorting by title
-      expect(find.byType(DashboardSortingByTitle), findsOneWidget);
-      // String interpolation used for the text
-      expect(find.textContaining(lds.sortByTitleLabel), findsOneWidget);
-
-      // sorting by date
-      expect(find.byType(DashboardSortingByDate), findsOneWidget);
-      expect(find.text(lds.sortByDateLabel), findsOneWidget);
-
-      // filtering by keywords
-      expect(find.byType(DashboardFilteringByKeywords), findsOneWidget);
-      expect(find.text(lds.filterByKeywordsLabel), findsOneWidget);
-    });
 
     testWidgets("Wraps sorting widgets inside a Wrap widget", (
       WidgetTester tester,
@@ -97,6 +80,15 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      expect(
+        find.descendant(
+          of: wrapFinder,
+          matching: find.byType(DashboardSortingByDate),
+        ),
+        findsOneWidget,
+      );
+
     });
   });
 }

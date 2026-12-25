@@ -13,7 +13,7 @@ import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 class DashboardSortingByDate extends StatefulWidget {
 
   /// The [SessionMetadataProvider] instance for the dashboard.
-  final SessionMetadataProvider<SessionMetadata> provider;
+  final SessionMetadataProvider<SessionMetadata>? provider;
 
   const DashboardSortingByDate({
     super.key,
@@ -53,7 +53,7 @@ class DashboardSortingByDateState extends State<DashboardSortingByDate> {
             setState((){
               isSortedNewestFirst = !isSortedNewestFirst;
             }); 
-            await widget.provider.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: isSortedNewestFirst);  }, 
+            await widget.provider?.updateSortNewestFirstAndNotifyListeners(isSortedNewestFirst: isSortedNewestFirst);  }, 
           icon: const Icon(
             semanticLabel: "",
             Icons.calendar_today,

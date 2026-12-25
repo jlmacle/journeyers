@@ -32,7 +32,7 @@ class DashboardPage extends StatefulWidget {
   final String dashboardContext;
 
   /// The [SessionMetadataProvider] instance for the dashboard.
-  final SessionMetadataProvider<SessionMetadata> provider;
+  final SessionMetadataProvider<SessionMetadata>? provider;
 
   /// A callback function called if all session data is deleted from the dashboard, and used to pass from the dashboard to a new session process.
   final VoidCallback onAllSessionFilesDeletedContextPageCallbackFunction;
@@ -98,7 +98,7 @@ class DashboardPageState extends State<DashboardPage> {
     LocalizedDashboardStrings lds = .new(context);
     String previousTitle = sessionMetadata.title;
     sessionMetadata.setTitle(newTitle);     
-    await widget.provider.addOrUpdateSessionMetadata(sessionMetadata);
+    await widget.provider?.addOrUpdateSessionMetadata(sessionMetadata);
 
     if (!mounted) return;
     // Notifying success
@@ -124,7 +124,7 @@ class DashboardPageState extends State<DashboardPage> {
     print("previousKeywords: $previousKeywords");
     print("newKeywords: $newKeywords");
     sessionMetadata.setKeywords(newKeywords);     
-    await widget.provider.addOrUpdateSessionMetadata(sessionMetadata);
+    await widget.provider?.addOrUpdateSessionMetadata(sessionMetadata);
 
     if (!mounted) return;
     // Notifying success
@@ -319,9 +319,9 @@ class DashboardPageState extends State<DashboardPage> {
                   }
                 },
             onDeleteCallbackFunction: () async {
-                await widget.provider.removeSessionMetadataWithFilePath(filePath);
+                await widget.provider?.removeSessionMetadataWithFilePath(filePath);
                 // if empty list, ca page refresh
-                if (widget.provider.completeMetadataList.isEmpty) {
+                if (widget.provider?.completeMetadataList.isEmpty ?? true) {
                   print("widget.provider!.completeMetadataList.isEmpty");
                   var dashboardContext = "";
                   if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
@@ -393,7 +393,7 @@ class DashboardPageState extends State<DashboardPage> {
               /// The context of the dashboard (context analyses or group problem-solving sessions).
               dashboardContext: widget.dashboardContext,
               provider: widget.provider,              
-              dashboardCallbackFunctionToRefreshTheWidget: () {
+              dashboardCallbackFunctionToRefreshTheDashboard: () {
                 _refreshDashboard();
               }
             ),
