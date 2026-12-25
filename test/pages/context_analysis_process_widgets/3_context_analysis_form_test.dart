@@ -1,25 +1,48 @@
 // ignore: file_names
+import "dart:io";
+
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+import "package:localstorage/localstorage.dart";
+import "package:material_ui/material_ui.dart";
 
 import "package:flutter_test/flutter_test.dart";
-import "package:material_ui/material_ui.dart";
 
 import "package:journeyers/app_themes.dart";
 import "package:journeyers/debug_constants.dart";
 import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/l10n/localized_ca_form_questions.dart";
 import "package:journeyers/l10n/localized_ca_other_strings.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_process.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3_context_analysis_form.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_form.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3_context_analysis_questions.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3a_context_analysis_custom_checkbox_with_text_field_sanitized_and_padded.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3b_context_analysis_custom_segmented_button_with_text_field_sanitized_and_padded.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/3c_context_analysis_custom_text_field_sanitized_and_padded.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_process_widgets/dto_ca_form.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/custom/text/custom_heading.dart";
+import "package:path_provider_platform_interface/path_provider_platform_interface.dart";
 
 import "../../../integration_test/externalized_code/externalized_testing_code.dart";
 
 void main() {
+  late SessionMetadataProvider<SessionMetadataCA> provider;
+
+  setUp(() async {
+      // to avoid No implementation found for method getApplicationDocumentsDirectory on channel plugins.flutter.io/path_provider
+      final tmp = await Directory.systemTemp.createTemp("journeyers_test");
+      PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
+    
+      await initLocalStorage();
+      provider = SessionMetadataProvider<SessionMetadataCA>(
+        storage: localStorage,
+        storageKey: DashboardUtils.storageKeyCA,
+        fromJson: (json) => SessionMetadataCA.fromJson(json),
+      );   
+    });
+
+
   // ─── HELPER FUNCTIONS ───────────────────────────────────────
 
   // Method used to pump the CAForm widget
@@ -33,7 +56,8 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale(testingLocaleOption),
         home: Scaffold(
-          body: CAForm.fromDTO(
+          body: CAQuestions.fromDTO(
+            provider: null,
             dtoCAForm: DTOCAForm(),
             parentCallbackFunctionToRefreshTheCAPage: () {},
             parentCallbackFunctionToSetFocusabilityOfBottomBarItems: (_) {},
@@ -55,7 +79,8 @@ void main() {
         locale: const Locale(testingLocaleOption),
         theme: appTheme,
         home: Scaffold(
-          body: CAProcess(
+          body: CAForm(
+            provider: provider,
             caPageCallbackFunctionToRefreshThePage: () {},
             caPageCallbackFunctionToSetFocusabilityOfBottomBarItems: (_) {},
           ),
