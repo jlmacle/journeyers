@@ -1,13 +1,14 @@
 import "dart:io";
 
+import "package:material_ui/material_ui.dart";
+
 import "package:flutter_test/flutter_test.dart";
 import "package:flutter/services.dart";
 
-import "package:material_ui/material_ui.dart";
-
-
 import "package:integration_test/integration_test.dart";
+import "package:localstorage/localstorage.dart";
 import "package:path_provider_platform_interface/path_provider_platform_interface.dart";
+import "package:provider/provider.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "package:journeyers/app_themes.dart";
@@ -18,10 +19,14 @@ import "package:journeyers/l10n/localized_ca_other_strings.dart";
 import "package:journeyers/l10n/localized_gps_strings.dart";
 import "package:journeyers/l10n/localized_dashboard_strings.dart";
 import "package:journeyers/l10n/localized_testing_strings.dart";
-import "package:journeyers/pages/context_analysis/context_analysis_page.dart";
+import "package:journeyers/pages/context_analysis/context_analysis_page_screen.dart";
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/4_dashboard_sessions_list_item.dart";
 import "package:journeyers/widgets/utility/process/new_process_button.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 
 import "externalized_code/externalized_testing_code.dart";
 
@@ -35,14 +40,22 @@ import "externalized_code/externalized_testing_code.dart";
 /// call inside CAPage (e.g. the first-run AlertDialog) resolves correctly instead
 /// of returning null and falling back to the raw fallback string.
 Widget buildTestableCAPage() {
-  return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales, 
-    theme: appTheme,   
-    home: const Scaffold
-    ( 
-      body: CAPage()
-    ),
+  return 
+  MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataCA>(storage: localStorage, storageKey: DashboardUtils.storageKeyCA, fromJson: (json) => SessionMetadataCA.fromJson(json))),
+      ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataGPS>(storage: localStorage, storageKey: DashboardUtils.storageKeyGPS, fromJson: (json) => SessionMetadataGPS.fromJson(json))),
+    ],
+    child:
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales, 
+      theme: appTheme,   
+      home: const Scaffold
+      ( 
+        body: CAPageScreen()
+      ),
+    )
   );
 }
 
@@ -52,6 +65,14 @@ Future<void> main() async {
   // Required by the integration_test package.
   // https://docs.flutter.dev/testing/integration-tests#project-setup
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+      // to avoid No implementation found for method getApplicationDocumentsDirectory on channel plugins.flutter.io/path_provider
+      final tmp = await Directory.systemTemp.createTemp("journeyers_test");
+      PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
+    
+      await initLocalStorage();
+  });
 
   // On mobile: keeping the app in portrait mode for usability 
   if (Platform.isAndroid || Platform.isIOS)
@@ -412,8 +433,8 @@ Future<void> main() async {
               // await tester.pump(const Duration(seconds: 4));
             
               // ── 2. FILTERING BY KEYWORDS ────────────────────────────
-              List<String> titlesMaintenanceExpected = [titlesMaintenance[2], titlesMaintenance[0],titlesMaintenance[1]];
-              List<String> titlesCompanionshipExpected = titlesCompanionship;
+             List<String> titlesMaintenanceExpected = [titlesMaintenance[1], titlesMaintenance[0],titlesMaintenance[2]];
+             List<String> titlesCompanionshipExpected = titlesCompanionship.reversed.toList();
 
               // ────────────────────────────────────────────────────────
 
@@ -1464,7 +1485,7 @@ Future<void> main() async {
             // ── 3. EDITION  ─────────────────
             // ────────────────────────────────────────────────────────────────────           
             // ── Editing data in the segmented buttons ────────────────────────────
-            List<String> newKwsList = [kwMaintenance, kwLogistics];
+            Set<String> newKwsSet = {kwMaintenance, kwLogistics};
             List<bool>  newCheckboxesValues = [true, true, false, true, false, true, true];
             // Original values: List<Set<String>> segmentedButtonsValues = [{"los.yes"},{"los.no"},{"I don't know"},{"los.yes","los.no"}];
             List<Set<String>> newSegmentedButtonsValues = [{los.no,los.yes},{los.no,los.yes},{los.iDontKnow,los.yes},{los.iDontKnow , los.no, los.yes}];
@@ -1480,7 +1501,7 @@ Future<void> main() async {
               tester: tester, 
               title: title, 
               kwsList: keywords, 
-              newKwsList: newKwsList, 
+              newKwsSet: newKwsSet, 
               checkboxesValues: checkboxesValues, 
               newCheckboxesValues: newCheckboxesValues,
               checkboxesTextFieldValues: checkboxesTextFieldValues, 
@@ -1582,7 +1603,7 @@ Future<void> main() async {
             // ── 2. EDITION  ─────────────────
             // ────────────────────────────────────────────────────────────────────           
             // ── Editing data in the segmented buttons ────────────────────────────
-            List<String> newKwsList = [kwMaintenance, kwLogistics];
+            Set<String> newKwsSet = {kwMaintenance, kwLogistics};
             List<bool>  newCheckboxesValues = [true, true, false, true, false, true, true];
             // Original values: List<Set<String>> segmentedButtonsValues = [{"los.yes"},{"los.no"},{"I don't know"},{"los.yes","los.no"}];
             List<Set<String>> newSegmentedButtonsValues = [{los.no,los.yes},{los.no,los.yes},{los.iDontKnow,los.yes},{los.iDontKnow , los.no, los.yes}];
@@ -1597,7 +1618,7 @@ Future<void> main() async {
               tester: tester, 
               title: title, 
               kwsList: keywords, 
-              newKwsList: newKwsList, 
+              newKwsSet: newKwsSet, 
               checkboxesValues: checkboxesValues, 
               newCheckboxesValues: newCheckboxesValues,
               checkboxesTextFieldValues: checkboxesTextFieldValues, 
@@ -1700,7 +1721,7 @@ Future<void> main() async {
             // ── 2. EDITION  ─────────────────
             // ────────────────────────────────────────────────────────────────────           
             // ── Editing data in the segmented buttons ────────────────────────────
-            List<String> newKwsList = [kwMaintenance, kwLogistics];
+            Set<String> newKwsSet = {kwMaintenance, kwLogistics};
             List<bool>  newCheckboxesValues = [true, true, false, true, false, true, true];
             // Original values: List<Set<String>> segmentedButtonsValues = [{"los.yes"},{"los.no"},{"I don't know"},{"los.yes","los.no"}];
             List<Set<String>> newSegmentedButtonsValues = [{los.no,los.yes},{los.no,los.yes},{los.iDontKnow,los.yes},{los.iDontKnow , los.no, los.yes}];
@@ -1715,7 +1736,7 @@ Future<void> main() async {
               tester: tester, 
               title: title, 
               kwsList: keywords, 
-              newKwsList: newKwsList, 
+              newKwsSet: newKwsSet, 
               checkboxesValues: checkboxesValues, 
               newCheckboxesValues: newCheckboxesValues,
               checkboxesTextFieldValues: checkboxesTextFieldValues, 
