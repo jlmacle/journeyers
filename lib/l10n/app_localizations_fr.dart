@@ -574,7 +574,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get testing_date_4 => '15 février 2026 10:25';
 
   @override
-  String get testing_date_5 => '30 février 2026 10:25';
+  String get testing_date_5 => '28 février 2026 10:25';
 }
 
 /// The translations for French, as used in France (`fr_FR`).
@@ -1146,5 +1146,5 @@ class AppLocalizationsFrFr extends AppLocalizationsFr {
   String get testing_date_4 => '15 février 2026 10:25';
 
   @override
-  String get testing_date_5 => '30 février 2026 10:25';
+  String get testing_date_5 => '28 février 2026 10:25';
 }
