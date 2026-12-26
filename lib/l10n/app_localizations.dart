@@ -1030,7 +1030,7 @@ abstract class AppLocalizations {
   /// l10n for date 5
   ///
   /// In en, this message translates to:
-  /// **'February 30, 2026 10:25 AM'**
+  /// **'February 28, 2026 10:25 AM'**
   String get testing_date_5;
 }
 

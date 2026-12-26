@@ -565,7 +565,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testing_date_4 => 'February 15, 2026 10:25 AM';
 
   @override
-  String get testing_date_5 => 'February 30, 2026 10:25 AM';
+  String get testing_date_5 => 'February 28, 2026 10:25 AM';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -1128,5 +1128,5 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get testing_date_4 => 'February 15, 2026 10:25 AM';
 
   @override
-  String get testing_date_5 => 'February 30, 2026 10:25 AM';
+  String get testing_date_5 => 'February 28, 2026 10:25 AM';
 }
