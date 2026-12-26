@@ -151,6 +151,8 @@ class DashboardPageState extends State<DashboardPage> {
   // ─── SESSION LIST ───────────────────────────────────────
   // Builds the sliver displaying the given sessions
   Widget _buildSessionsSliver(BuildContext context, List<dynamic>? filteredSortedMetadataList) {
+    LocalizedDashboardStrings lds = .new(context);
+
     return SliverPadding(
       padding: const EdgeInsets.only(bottom: 0),
       sliver: SliverList(
@@ -319,27 +321,37 @@ class DashboardPageState extends State<DashboardPage> {
                   }
                 },
             onDeleteCallbackFunction: () async {
-                await widget.provider?.removeSessionMetadataWithFilePath(filePath);
-                // if empty list, ca page refresh
-                if (widget.provider?.completeMetadataList.isEmpty ?? true) {
-                  print("widget.provider!.completeMetadataList.isEmpty");
-                  var dashboardContext = "";
-                  if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
-                    dashboardContext = DashboardUtils.caContext;
-                  }
-                  else if (widget.provider is SessionMetadataProvider<SessionMetadataGPS>){
-                    dashboardContext = DashboardUtils.gpsContext;
-                  }
-                  else {
-                    throw Exception("DashboardDeletionByBulkState: _sessionsMetadataSelectedDelete: Unexpected type for widget.provider: ${widget.provider}");
-                  }
-
-                  // resetWasSessionDataSavedStatus to false
-                  await rtdu.resetWasSessionDataSavedStatus(context: dashboardContext);
-
-                  // no data to display: refreshing the CA page
-                  widget.onAllSessionFilesDeletedContextPageCallbackFunction();
+              // removing the file
+              await widget.provider?.removeSessionMetadataWithFilePath(filePath);
+              // if empty list, ca page refresh
+              if (widget.provider?.completeMetadataList.isEmpty ?? true) {
+                print("widget.provider!.completeMetadataList.isEmpty");
+                var dashboardContext = "";
+                if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
+                  dashboardContext = DashboardUtils.caContext;
                 }
+                else if (widget.provider is SessionMetadataProvider<SessionMetadataGPS>){
+                  dashboardContext = DashboardUtils.gpsContext;
+                }
+                else {
+                  throw Exception("DashboardDeletionByBulkState: _sessionsMetadataSelectedDelete: Unexpected type for widget.provider: ${widget.provider}");
+                }
+
+                // resetWasSessionDataSavedStatus to false
+                await rtdu.resetWasSessionDataSavedStatus(context: dashboardContext);
+
+                // no data to display: refreshing the CA page
+                widget.onAllSessionFilesDeletedContextPageCallbackFunction();                  
+              }
+
+              // displaying an informational message
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(lds.snackbarMessageDataDeleted),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
             }
           );
         }, childCount: filteredSortedMetadataList?.length ?? 0),
