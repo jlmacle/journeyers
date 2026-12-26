@@ -2,6 +2,7 @@ import "dart:collection";
 import "dart:core";
 import "dart:io";
 
+import "package:journeyers/l10n/localized_testing_strings.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
@@ -212,31 +213,61 @@ class CAQuestionsState extends State<CAQuestions> {
     var formatter = DateFormat.yMMMMd(languageCode).add_jm();
     var formattedDate = formatter.format(now);
 
+    if (isInTestEnvironment) {
+      print("\n");
+      print("\n");
+      print("isInTestEnvironment");
+      // Unit testing
+      // Getting the localized strings
+        LocalizedTestingStrings lts = .new(context);
+        formattedDate = lts.datesForTestingList[dateForTestingIndex];
+        print("formattedDate: $formattedDate");
+        print("\n");
+        print("\n");
+        // index increased for next date
+        dateForTestingIndex++;
+      // if (dateForTestingIndex == 5) dateForTestingIndex = 0;
+    }
+    else {
+      print("");
+      print("");
+      print("not in isInTestEnvironment");
+      print("");
+      print("");
+    }
+
+
     var applicationFolderPath = await rtdu.getApplicationFolderPath();
     var filePathWithExtension = path.join(
           applicationFolderPath!,
           "${_fileName}.${TextFieldUtils.extensionCSV}",
         );
 
-    var sessionMetadata = SessionMetadataCA
-    (
-      title: _analysisTitle, 
-      titleLowerCase: _analysisTitle.toLowerCase(), 
-      keywords: _keywords, 
-      // sanitizeDate to fix non-space characters issues
-      date: DateUtils.sanitizeDate(formattedDate), 
-      dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
-      linkToExternalNotes: _analysisLinkToExternalNotes, 
-      filePath: filePathWithExtension      
-    );
-
-    // 2. Previous file removal if edition
+    
+    // 2. Previous file removal if edition // todo: to review and clean
     if (isSessionDataBeingEdited){
       widget.provider!.removeSessionMetadataWithFilePath(filePathWithExtension);  
     }
 
-    // 3. Adding the metadata and storage
-    await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
+    // Saving the dashboard metadata if _fileName.isNotEmpty
+    if (_fileName.isNotEmpty) {
+      print("formattedDate: $formattedDate");
+      var sessionMetadata = SessionMetadataCA
+      (
+        title: _analysisTitle, 
+        titleLowerCase: _analysisTitle.toLowerCase(), 
+        keywords: _keywords, 
+        // sanitizeDate to fix non-space characters issues
+        date: DateUtils.sanitizeDate(formattedDate), 
+        dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
+        linkToExternalNotes: _analysisLinkToExternalNotes, 
+        filePath: filePathWithExtension      
+      );
+      print("after var sessionMetadata = SessionMetadataCA(: ${sessionMetadata.date}");
+
+      // 3. Adding the metadata and storage
+      await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
+    }
 
     // Building the data structure
     final LinkedHashMap<String, Object> enteredData = await _dtoCAForm!
@@ -293,40 +324,40 @@ class CAQuestionsState extends State<CAQuestions> {
     }
 
     // Saving the dashboard metadata if filePath not null
-    if (pathToCSVFile != null) {
-      // Date
-      var now = DateTime.now();
-      var languageCode = (Localizations.localeOf(context)).languageCode;
-      //.add_jm() to add this hour:minutes format: 5:08 PM
-      var formatter = DateFormat.yMMMMd(languageCode).add_jm();
-      var formattedDate = formatter.format(now);
+    // if (pathToCSVFile != null) {
+    //   // Date
+    //   var now = DateTime.now();
+    //   var languageCode = (Localizations.localeOf(context)).languageCode;
+    //   //.add_jm() to add this hour:minutes format: 5:08 PM
+    //   var formatter = DateFormat.yMMMMd(languageCode).add_jm();
+    //   var formattedDate = formatter.format(now);
 
-      SessionMetadataCA sessionMetadata
-          = SessionMetadataCA(
-            title: _analysisTitle, 
-            titleLowerCase: _analysisTitle.toLowerCase(), 
-            keywords: _keywords, 
-            date: formattedDate, 
-            dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
-            linkToExternalNotes: _analysisLinkToExternalNotes, 
-            filePath: pathToCSVFile
-          );
-      await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
+    //   SessionMetadataCA sessionMetadata
+    //       = SessionMetadataCA(
+    //         title: _analysisTitle, 
+    //         titleLowerCase: _analysisTitle.toLowerCase(), 
+    //         keywords: _keywords, 
+    //         date: formattedDate, 
+    //         dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
+    //         linkToExternalNotes: _analysisLinkToExternalNotes, 
+    //         filePath: pathToCSVFile
+    //       );
+    //   await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
 
-      // await du.saveDashboardMetadata(
-      //   context: context,
-      //   typeOfDashboardContext: DashboardUtils.caContext,
-      //   title: _analysisTitle,
-      //   keywords: _keywords.toList(),
-      //   formattedDate: formattedDate,
-      //   linkToExternalNotes: _analysisLinkToExternalNotes,
-      //   filePath: pathToCSVFile,
-      // );
-      await rtdu.saveWasSessionDataSaved(
-        wasDataSaved: true,
-        context: DashboardUtils.caContext,
-      );
-    }
+    //   // await du.saveDashboardMetadata(
+    //   //   context: context,
+    //   //   typeOfDashboardContext: DashboardUtils.caContext,
+    //   //   title: _analysisTitle,
+    //   //   keywords: _keywords.toList(),
+    //   //   formattedDate: formattedDate,
+    //   //   linkToExternalNotes: _analysisLinkToExternalNotes,
+    //   //   filePath: pathToCSVFile,
+    //   // );
+    //   await rtdu.saveWasSessionDataSaved(
+    //     wasDataSaved: true,
+    //     context: DashboardUtils.caContext,
+    //   );
+    // }
 
     // Page refreshing for dashboard display
     widget.parentCallbackFunctionToRefreshTheCAPage();
