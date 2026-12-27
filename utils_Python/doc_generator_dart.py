@@ -28,9 +28,14 @@ print(f"OS NAME: {OS_NAME}")
 # Running the 'dart doc'command
 # shell=True to avoid 'FileNotFoundError: The system cannot find the file specified' on Windows.
 if (OS_NAME == 'windows'):
-    result = subprocess.run(['dart', 'doc', '-o', f'{DOC_FOLDER}'], shell=True)
+    result = subprocess.run(
+        ['dart', 'pub', 'global', 'run', 'dartdoc', '--output', DOC_FOLDER],
+        shell=True        
+    )
 else:
-    result = subprocess.run(['dart', 'doc', '-o', f'{DOC_FOLDER}'])
+    result = subprocess.run(
+        ['dart', 'pub', 'global', 'run', 'dartdoc', f'{DOC_FOLDER}']
+    )
 
 print("Output:", result.stdout)
 print("Error:", result.stderr)
