@@ -6,7 +6,9 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 
 import "package:integration_test/integration_test.dart";
+import "package:localstorage/localstorage.dart";
 import "package:path_provider_platform_interface/path_provider_platform_interface.dart";
+import "package:provider/provider.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "package:journeyers/app_themes.dart";
@@ -17,20 +19,33 @@ import "package:journeyers/l10n/localized_dashboard_strings.dart";
 import "package:journeyers/l10n/localized_gps_strings.dart";
 import "package:journeyers/l10n/localized_testing_strings.dart";
 import "package:journeyers/main.dart";
-import "package:journeyers/pages/group_problem_solving/group_problem_solving_page.dart";
+import "package:journeyers/pages/group_problem_solving/group_problem_solving_page_screen.dart";
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/4_group_problem_solving_keywords_declaration.dart";
 import "package:journeyers/pages/homepage.dart";
+import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/4_dashboard_sessions_list_item.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
+
 
 import "externalized_code/externalized_testing_code.dart";
 
 // ─── Test suite ───────────────────────────────────────────────────────────────
 
 Future<void> main() async {
+  setUp(() async {
+      // to avoid No implementation found for method getApplicationDocumentsDirectory on channel plugins.flutter.io/path_provider
+      final tmp = await Directory.systemTemp.createTemp("journeyers_test");
+      PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
+    
+      await initLocalStorage();
+  });
   // Required by the integration_test package.
   // https://docs.flutter.dev/testing/integration-tests#project-setup
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  await initLocalStorage();
 
   // On mobile: keeping the app in portrait mode for usability
   if (Platform.isAndroid || Platform.isIOS) {
@@ -45,22 +60,30 @@ Future<void> main() async {
   Future<void> pumpHomePage(WidgetTester tester) async {
     // Pumping the homepage
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: HomePage(onUpdateLocaleCallbackFunction: (_) async {}),
-        theme: appTheme,
-      ),
+      MultiProvider(
+              providers: [
+                ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataCA>(storage: localStorage, storageKey: DashboardUtils.storageKeyCA, fromJson: (json) => SessionMetadataCA.fromJson(json))),
+                ChangeNotifierProvider(create: (_) => SessionMetadataProvider<SessionMetadataGPS>(storage: localStorage, storageKey: DashboardUtils.storageKeyGPS, fromJson: (json) => SessionMetadataGPS.fromJson(json))),
+              
+              ],
+              child:
+        MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HomePage(onUpdateLocaleCallbackFunction: (_) async {}),
+          theme: appTheme,
+        ),
+      ) 
     );
     await tester.pumpAndSettle();
   }
 
   Future<void> pumpApp(WidgetTester tester) async {
     // Pumping the app
-    await tester.pumpWidget(const GPSapp());
+    await tester.pumpWidget(GPSapp(localStorage: localStorage));
     await tester.pumpAndSettle();
   }
 
@@ -254,7 +277,7 @@ Future<void> main() async {
         // ────────────────────────────────────────────────
 
         // Verifying the GPS page present
-        expect(find.byType(GPSPage), findsOne);
+        expect(find.byType(GPSPageScreen), findsOne);
 
         // Searching for the title imported from the CA
         expect(
@@ -538,7 +561,7 @@ Future<void> main() async {
           await testKeywordsOnDashboardAndOnSession(
             context: context,
             tester: tester,
-            kwsList: ["${lts.kwCompanionship}${lts.editionSuffix}"],
+            kwsSet: {"${lts.kwCompanionship}${lts.editionSuffix}"},
           );
 
           // ── 5. PREVIEWING AND TESTING THE GPS EDITED TITLE AND IDEA ────────────────────────────────────────────
@@ -702,7 +725,7 @@ Future<void> main() async {
 
           // ── 3. EDITING THE CA PROCESS DATA ────────────────────────────────────────────
           // ───────────────────────────────────────────────────────────────────────────────
-          var newKwsList = ["${lts.kw}${lts.editionSuffix}"];
+          var newKwsSet = {"${lts.kw}${lts.editionSuffix}"};
           var newCheckboxesValues = [
             true,
             false,
@@ -722,7 +745,7 @@ Future<void> main() async {
             tester: tester,
             title: title,
             kwsList: kwsList,
-            newKwsList: newKwsList,
+            newKwsSet: newKwsSet,
             checkboxesValues: checkboxesValues,
             newCheckboxesValues: newCheckboxesValues,
             checkboxesTextFieldValues: checkboxesTextFieldValues,
@@ -742,7 +765,7 @@ Future<void> main() async {
           await testKeywordsOnDashboardAndOnSession(
             context: context,
             tester: tester,
-            kwsList: newKwsList,
+            kwsSet: newKwsSet,
           );
 
           // ── 5. PREVIEWING AND TESTING THE CA EDITED TITLE AND ANSWERS ────────────────────────────────────────────

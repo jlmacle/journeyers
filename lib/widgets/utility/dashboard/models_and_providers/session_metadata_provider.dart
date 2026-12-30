@@ -57,21 +57,27 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
   // LOADING/SAVING
   Future<void> loadStoredMetadataListAndBuildKeywordSet() async {
-    logProperties("loadStoredMetadataListAndBuildKeywordSet", "in");
-    var storedSessionMetadataList = storage.getItem(storageKey);
-    if (storedSessionMetadataList != null) {
-      final List<dynamic> decoded = jsonDecode(storedSessionMetadataList);
-      // complete metadata list building
-      _completeMetadataList = decoded.map((item) => fromJson(item)).toList();
-      // _displayedMetadataList initialisation
-      _displayedMetadataList = _completeMetadataList;
-      // complete keyword set building
-      await buildKeywordsSet();
-      logProperties("loadStoredMetadataListAndBuildKeywordSet", "out");
-    }
+  // Starting clean, even when storage is empty
+  _completeMetadataList = [];
+  _completeKeywordsSet = {};
+  _selectedKeywordsSet = {};
+  _keywordsOccurences = {};
+  _pathKwsSetBeforeNextOccurenceUpdate = {};
+  _isSortedAtoZ = null;
+  _isSortedNewestFirst = true;
+  _lastSortUsed = null;
 
-    notifyListeners();
+  final stored = storage.getItem(storageKey);
+  if (stored != null) {
+    final List<dynamic> decoded = jsonDecode(stored);
+    _completeMetadataList = decoded.map((item) => fromJson(item)).toList();
+    await buildKeywordsSet();
   }
+  // A copy, so sorting the display doesn't reorder the complete list
+  _displayedMetadataList = _completeMetadataList.toList();
+  notifyListeners();
+}
+  
   // keyword set at start-up
   Future<void> buildKeywordsSet() async
   {
@@ -108,7 +114,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
     Set<String> keywordsCp = sessionMetadata.keywords.toSet();
     await updateKeywordsOccurencesAndCompleteKeywordsSet(previousKwsSet: {}, newKwsSet: keywordsCp);
     // storing kws for updateKeywordsOccurencesAndCompleteKeywordsSet previousKwsList param (if metadata edition)
-    _pathKwsSetBeforeNextOccurenceUpdate[sessionMetadata.filePath] = keywordsCp;    
+    _pathKwsSetBeforeNextOccurenceUpdate[sessionMetadata.filePath] = sessionMetadata.keywords.toSet();    
 
     // filtered/sorted list update
     await updateDisplayedMetadataListFilteringAndApplyLastSort();
@@ -131,7 +137,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
       // occurences and complete keywords list update for filter chips impact
       await updateKeywordsOccurencesAndCompleteKeywordsSet(previousKwsSet: previousKwsCp ?? {}, newKwsSet: keywordsCp);
       // storing kws for updateKeywordsOccurencesAndCompleteKeywordsSet previousKwsList param (if metadata edition)    
-      _pathKwsSetBeforeNextOccurenceUpdate[sessionMetadata.filePath] = keywordsCp;
+      _pathKwsSetBeforeNextOccurenceUpdate[sessionMetadata.filePath] = sessionMetadata.keywords.toSet();
 
       // filtered/sorted list update
       await updateDisplayedMetadataListFilteringAndApplyLastSort();

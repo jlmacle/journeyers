@@ -19,11 +19,13 @@ import "package:journeyers/l10n/localized_ca_other_strings.dart";
 import "package:journeyers/l10n/localized_gps_strings.dart";
 import "package:journeyers/l10n/localized_dashboard_strings.dart";
 import "package:journeyers/l10n/localized_testing_strings.dart";
+import "package:journeyers/main.dart";
 import "package:journeyers/pages/context_analysis/context_analysis_page_screen.dart";
 import "package:journeyers/utils/generic/dashboard/dashboard_utils.dart";
 import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/widgets/utility/dashboard/dashboard_widgets/4_dashboard_sessions_list_item.dart";
 import "package:journeyers/widgets/utility/process/new_process_button.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
 import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
@@ -65,13 +67,12 @@ Future<void> main() async {
   // Required by the integration_test package.
   // https://docs.flutter.dev/testing/integration-tests#project-setup
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  late SessionMetadataProvider<SessionMetadata> provider;
 
-  setUp(() async {
-      // to avoid No implementation found for method getApplicationDocumentsDirectory on channel plugins.flutter.io/path_provider
-      final tmp = await Directory.systemTemp.createTemp("journeyers_test");
-      PathProviderPlatform.instance = PathProviderPlatformRedirectForTesting(tmp.path);
-    
-      await initLocalStorage();
+  setUpAll(() async => initLocalStorage());
+
+  setUp(() {
+    localStorage.removeItem(DashboardUtils.storageKeyCA);
   });
 
   // On mobile: keeping the app in portrait mode for usability 
@@ -1413,8 +1414,8 @@ Future<void> main() async {
 
           if (Platform.isAndroid || Platform.isIOS)
           {
-            // Pumping the CAPage        
-            await tester.pumpWidget(buildTestableCAPage());
+            // Pumping the app (to clean)
+            await tester.pumpWidget(GPSapp(localStorage: localStorage));
             await tester.pumpAndSettle();
 
             // Getting the localized strings
@@ -1545,8 +1546,8 @@ Future<void> main() async {
 
           if (Platform.isAndroid || Platform.isIOS)
           {
-            // Pumping the CAPage        
-            await tester.pumpWidget(buildTestableCAPage());
+            // Pumping the app (to clean)
+            await tester.pumpWidget(GPSapp(localStorage: localStorage));
             await tester.pumpAndSettle();
 
             // Getting the localized strings
