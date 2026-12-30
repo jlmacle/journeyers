@@ -129,10 +129,11 @@ class DashboardPageState extends State<DashboardPage> {
     if (!mounted) return;
     // Notifying success
     bool equalSets = const SetEquality<String>().equals(previousKeywords, newKeywords);
-    if (equalSets) {
+    print("equalSets: $equalSets");
+    if (!equalSets) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(lds.snackbarMessageTitleUpdated),
+          content: Text(lds.snackbarMessageKeywordsUpdated),
           duration: const Duration(seconds: 2),
         ),
       );
