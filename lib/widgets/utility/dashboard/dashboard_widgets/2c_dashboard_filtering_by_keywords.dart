@@ -64,8 +64,8 @@ class DashboardFilteringByKeywordsState
         [                   
           ... (
                 widget.dashboardContext == DashboardUtils.caContext 
-                ? completeKeywordsSetCA
-                : completeKeywordsSetGPS
+                ? cu.sortedFromSet(completeKeywordsSetCA)
+                : cu.sortedFromSet(completeKeywordsSetGPS)
               )          
           .map(
               (
@@ -92,3 +92,4 @@ Widget _filterChipGenerator(String kw, SessionMetadataProvider<SessionMetadata> 
     );
   }
 }
+

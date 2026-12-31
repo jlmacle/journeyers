@@ -24,4 +24,9 @@ class CollectionsUtils
     return true;
   }
 
+  List<String> sortedFromSet(Set<String> input) {
+  return input.toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+}
+
 }

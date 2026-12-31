@@ -177,7 +177,7 @@ class _SessionsListItemState extends State<SessionsListItem> {
                       GestureDetector(
                         onTap: widget.onEditKeywordsCallbackFunction,
                         child: Text(
-                          "${AppLocalizations.of(context)?.dashboard_keywords ?? "Issue with the 'Keywords' label"} ${sortedKeywords.join(", ")}",
+                          "${AppLocalizations.of(context)?.dashboard_keywords ?? "Issue with the 'Keywords' label"} ${cu.sortedFromSet(sortedKeywords).join(", ")}",
                           key: Key(
                             "session-keywords-${widget.sessionDataIndex}",
                           ),
