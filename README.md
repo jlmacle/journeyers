@@ -7,9 +7,7 @@ Our quality of life depends on our ability to group problem-solve toward lasting
 This open source ed tech and assistive technology, proof-of-concept project, built with Flutter,
 is meant to illustrate supporting our group problem-solving processes.<br>
 
-English/French localization is implemented.<br>
-Accessibility needs to be finished.<br>
-Screen reader accessibility on Android needs to be polished.<br>
+English/French localization is illustrated.<br>
 Issues might remain with some features.<br>
 Please note that the code needs cleaning.<br>
 (<a href="https://github.com/jlmacle/journeyers/releases">apk - alpha release)</a><br>
@@ -25,9 +23,7 @@ Notre qualité de vie dépend de notre capacité à résoudre collectivement des
 Ce projet de technologie éducative (ed tech) et de technologie d'assistance en code source ouvert (open source), preuve de concept, construit avec Flutter,
 illustre un processus potentiel de résolution de problèmes en groupe.<br>
 <br>
-La localisation anglais/français est implémentée.<br>
-L'accessibilité a besoin d'être terminée.<br>
-L'accessibilité pour lecteur d'écran sur Android a besoin d'être peaufinée.<br>
+La localisation anglais/français est illustrée<br>
 Des problèmes pourraient subsister avec certaines fonctionnalités.<br>
 Veuillez noter que le code nécessite d'être nettoyé.<br>
 (<a href="https://github.com/jlmacle/journeyers/releases">apk - version alpha</a>)<br>
