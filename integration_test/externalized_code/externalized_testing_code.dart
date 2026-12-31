@@ -1476,18 +1476,17 @@ Future<void> caCheckboxChangeValue({
 // ─── GPS PROCESS FILING ───────────────────────────────────────────────────────────────
 // Method used to check that the new GPS process button functions
 Future<void> gpsCheckNewProcessButtonFunctions(WidgetTester tester) async {
-  // to be checked 
   // Verifying the NewProcessButton present
-  // expect(
-  //   find.byType(NewProcessButton),
-  //   findsOneWidget,
-  //   reason:
-  //       "NewProcessButton should be visible when GPS session data is already saved.",
-  // );
+  expect(
+    find.byType(NewProcessButton),
+    findsOneWidget,
+    reason:
+        "NewProcessButton should be visible when GPS session data is already saved.",
+  );
 
-  // // Tapping NewProcessButton
-  // await tester.tap(find.byType(NewProcessButton));
-  // await tester.pumpAndSettle();
+  // Tapping NewProcessButton
+  await tester.tap(find.byType(NewProcessButton));
+  await tester.pumpAndSettle();
 
   // Verifying GPSProcess displayed
   expect(
@@ -1758,11 +1757,12 @@ Future<void> gpsEnterNewProcessDataOnMobile({
   required List<String> kwsList,
   required List<String> ideasList,
   required String fileNameWithoutExtension,
+  bool firstDataEntered = false
 }) async {
   // ── 1. CLICK TOWARD A NEW GPS PROCESS ───────────────────────────────────────────────
   // ───────────────────────────────────────────────────────────────────────────────────
   // Verifying that the new process button functions
-  await gpsCheckNewProcessButtonFunctions(tester);
+  if (!firstDataEntered) await gpsCheckNewProcessButtonFunctions(tester);
 
   // ── 2. GPS PROCESS FILLING ──────────────────────────────────────────────────────────
   // ───────────────────────────────────────────────────────────────────────────────────
@@ -1801,6 +1801,7 @@ Future<void> gpsEnterSeveralTimesNewProcessData({
       kwsList: kwsLists[index],
       ideasList: ideasList[index],
       fileNameWithoutExtension: fileNamesWithoutExtensionList[index],
+      firstDataEntered: index==0
     );
   }
 }

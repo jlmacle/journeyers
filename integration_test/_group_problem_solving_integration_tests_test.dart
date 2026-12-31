@@ -101,7 +101,14 @@ Future<void> main() async {
     "Maintenance topic 2",
     "Maintenance topic 3",
   ];
+
   const List<String> titlesCompanionship = [
+        "Companionship and Studies topic",
+    "Companionship and Logistics topic",
+
+  ];
+
+  const List<String> titlesCompanionshipExpected = [
     "Companionship and Logistics topic",
     "Companionship and Studies topic",
   ];
@@ -571,11 +578,11 @@ Future<void> main() async {
           // ── 2. FILTERING BY KEYWORDS ────────────────────────────
           // ────────────────────────────────────────────────────────
           List<String> titlesMaintenanceExpected = [
-            titlesMaintenance[2],
-            titlesMaintenance[0],
             titlesMaintenance[1],
+            titlesMaintenance[0],
+            titlesMaintenance[2],
+            
           ];
-          List<String> titlesCompanionshipExpected = titlesCompanionship;
 
           // 1. Filtering by kwMaintenance
           var kwMaintenanceFinder = await dashboardGetKwFilterChip(
@@ -962,6 +969,7 @@ Future<void> main() async {
 
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: titleForEdition,
             kwsList: keywordsListForEdition3Kws,
             ideasList: ideasListForEdition,
@@ -1132,11 +1140,15 @@ Future<void> main() async {
           await tester.tap(deletekwMaintenanceFinder);
           await tester.pumpAndSettle();
 
+          logt("kwMaintenance removed"); // test to add
+
           // Adding kwCommunication
           var kwTecFinder = find.byKey(const Key("gpsKeywordsTextField"));
           await tester.enterText(kwTecFinder, kwCommunication);
           await tester.testTextInput.receiveAction(TextInputAction.done);
           await tester.pumpAndSettle();
+
+          logt("kwCommunication added"); // test to add
 
           // closing the overlay
           var closeOverlayFinder = find.byTooltip(
@@ -1154,6 +1166,8 @@ Future<void> main() async {
           await tester.tap(sessionFileNameOnMobilePlatformsFinder);
           await tester.testTextInput.receiveAction(TextInputAction.done);
           await tester.pumpAndSettle();
+
+          logt("data submitted");
 
           // await tester.pump(const Duration(seconds: 10));
 

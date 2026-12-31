@@ -182,7 +182,13 @@ class GPSProcessState extends State<GPSProcess> {
     var formatter = DateFormat("MMMM dd, yyyy").add_jm();
     var formattedDate = formatter.format(now);
     if (isInTestEnvironment)
+    {
       formattedDate = lts.datesForTestingList[dateForTestingIndex];
+      // index increased for next date
+      dateForTestingIndex++;
+      // resetting for the integration test with 20 entries
+      if (dateForTestingIndex == 5) dateForTestingIndex = 0;
+    }
 
     String fileContent = "Group Problem Solving Ideas\n";
     fileContent += "$sessionTitle\n";

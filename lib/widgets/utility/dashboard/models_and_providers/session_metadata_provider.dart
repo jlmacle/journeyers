@@ -12,6 +12,8 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   final String storageKey;
   final T Function(Map<String, dynamic> json) fromJson;
 
+  bool debug = false;
+
   // 1. MAIN METADATA
 
   // Complete list of metadata
@@ -415,22 +417,26 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
   // MISC.
   void logProperties(String label, String inOrOut)
   {
-    print("-----> $label");
-    print("--- $inOrOut");
-    print("_currentMetadataList:");
-    for (SessionMetadata item in _completeMetadataList){
-      print(item.toString());
+    if(debug)
+    {
+      print("-----> $label");
+      print("--- $inOrOut");
+      print("_currentMetadataList:");
+      for (SessionMetadata item in _completeMetadataList){
+        print(item.toString());
+      }
+      print("_displayedMetadataList:");
+      for (SessionMetadata item in _displayedMetadataList){
+        print(item.toString());
+      }
+      print("_currentKeywordsSet: $_completeKeywordsSet");
+      print("_selectedKeywordsSet: $_selectedKeywordsSet");
+      print("_keywordsOccurences: $_keywordsOccurences");
+      print("_pathKwsSetBeforeNextOccurenceUpdate: $_pathKwsSetBeforeNextOccurenceUpdate");
+      print("_isSortedAtoZ: $_isSortedAtoZ");
+      print("_isSortedNewestFirst: $_isSortedNewestFirst");
+      print("_lastSortUsed: $_lastSortUsed");
     }
-    print("_displayedMetadataList:");
-    for (SessionMetadata item in _displayedMetadataList){
-      print(item.toString());
-    }
-    print("_currentKeywordsSet: $_completeKeywordsSet");
-    print("_selectedKeywordsSet: $_selectedKeywordsSet");
-    print("_keywordsOccurences: $_keywordsOccurences");
-    print("_pathKwsSetBeforeNextOccurenceUpdate: $_pathKwsSetBeforeNextOccurenceUpdate");
-    print("_isSortedAtoZ: $_isSortedAtoZ");
-    print("_isSortedNewestFirst: $_isSortedNewestFirst");
-    print("_lastSortUsed: $_lastSortUsed");
   }
+    
 }
