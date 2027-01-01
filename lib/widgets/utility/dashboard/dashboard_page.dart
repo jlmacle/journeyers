@@ -194,7 +194,7 @@ class DashboardPageState extends State<DashboardPage> {
                     )?.dashboard_edit_title_sheet_text_field_hint ??
                     "Issue with the l10n for the 'Title Edition' text field hint",
               ),
-              errorTextTriggerFunction: ({required String value}) async {return false;},
+              errorTextTriggerFunction: onConfirmFunctionEmptyValue,
               errorTextTriggerFunctionParameter: _titleTec.text.trim(),
               textFieldErrorText:
                   AppLocalizations.of(

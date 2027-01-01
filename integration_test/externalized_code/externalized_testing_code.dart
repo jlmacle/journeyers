@@ -619,9 +619,8 @@ Future<void> caEditDataOnMobile({
   }
 
   // 2.c. ADDING NEW KEYWORDS
-  var keywordsTextFieldFinder = find
-      .byType(TextField, skipOffstage: false)
-      .at(1);
+  var keywordsTextFieldFinder = find.byKey(const Key("ca-process-keywords-textfield"));
+      
   for (var newKw in newKwsSet) {
     await tester.enterText(keywordsTextFieldFinder, newKw);
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -2094,7 +2093,7 @@ Future<void> gpsFromGPSPageToCAPage(WidgetTester tester) async {
 }
 
 // Method used to go from the home page to the GPS process page
-Future<void> gpsFromHomePageToProcessPage(WidgetTester tester) async {
+Future<void> gpsFromHomePageToProcessPage(WidgetTester tester, {bool? firstDataEntered}) async {
   // Getting the localized strings
   var context = tester.element(find.byType(Scaffold).first);
   LocalizedGPSStrings lgps = .new(context);
@@ -2114,7 +2113,7 @@ Future<void> gpsFromHomePageToProcessPage(WidgetTester tester) async {
   // ───────────────────────────────────────────────────────────────────────────
 
   // Clicking on the GPS new process button
-  await gpsCheckNewProcessButtonFunctions(tester);
+  if (!firstDataEntered!) await gpsCheckNewProcessButtonFunctions(tester);
 
   // Searching the placeholder title
   var placeholderTitleFinder = find.text(lgps.gpsDefaultProcessSessionTitle);

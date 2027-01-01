@@ -243,9 +243,9 @@ class CAQuestionsState extends State<CAQuestions> {
         );
 
     
-    // 2. Previous file removal if edition // todo: to review and clean
+    // Previous file removal if edition // todo: to review and clean
     if (isSessionDataBeingEdited){
-      widget.provider!.removeSessionMetadataWithFilePath(filePathWithExtension);  
+      fu.deleteFile(filePathWithExtension);      
     }
 
     // Saving the dashboard metadata if _fileName.isNotEmpty

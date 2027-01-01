@@ -1289,6 +1289,8 @@ Future<void> main() async {
           await tester.testTextInput.receiveAction(TextInputAction.done);
           await tester.pumpAndSettle();
 
+          // await tester.pump(const Duration(seconds: 5));
+
           // ── 3. CLICKING ON THE SAVE BUTTON ────────────────────────
           // ──────────────────────────────────────────────────────────
           var elevatedButtonFinder = find.byKey(const Key("overlay-edit-save-button"),);
@@ -1296,8 +1298,7 @@ Future<void> main() async {
           await tester.pumpAndSettle();
           // Getting the localized strings
           var context = tester.element(find.byType(Scaffold).first);
-          LocalizedDashboardStrings lds = .new(context);
-          
+          LocalizedDashboardStrings lds = .new(context);          
 
           // Searching for the error message
           var emptyTitleEditErrorFinder = find.textContaining(lds.emptyTitleEditError);
