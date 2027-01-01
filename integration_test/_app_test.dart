@@ -811,7 +811,7 @@ Future<void> main() async {
           // Verifying the stored data for the two entries
           for (var entryIndex = 0; entryIndex < totalEntries; entryIndex++)
           {
-            // Going to the GPS Page (moved from outside the loop to fix an issue)
+            // Going to the GPS Page 
             await gpsFromHomePageToGPSPage(tester);
             
             await gpsTestPreview

@@ -64,7 +64,6 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     LocalizedDashboardStrings lds = .new(context);
 
     // deleting from the provider
-    print("file paths?: ${widget.pathsOfSessionsMetadataSelectedForDeletion!}");
     await widget.provider!.removeSessionMetadataBulk(widget.pathsOfSessionsMetadataSelectedForDeletion!);
 
     // re-building the dashboard for display list refresh
@@ -87,7 +86,6 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     // 1. IF NO SESSION DATA LEFT
     // Refreshing and applying resetWasSessionDataSavedStatus
     if (widget.provider!.completeMetadataList.isEmpty) {
-      print("widget.provider!.completeMetadataList.isEmpty");
       var dashboardContext = "";
       if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
         dashboardContext = DashboardUtils.caContext;
@@ -108,10 +106,7 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     }
     // 2. ELSE: SOME SESSION DATA LEFT AND TO REFRESH
     else {
-      print("widget.provider!.completeMetadataList.isNotEmpty");
-      print("widget.provider!.completeMetadataList.length: ${widget.provider!.completeMetadataList.length}");
-      print("widget.provider!.completeMetadataList: ${widget.provider!.completeMetadataList}");
-      // Updating the sessions list UI
+     // Updating the sessions list UI
       widget.dashboardCallbackFunctionToRefreshTheSessionsList();
     }
 
@@ -136,14 +131,13 @@ class DashboardDeletionByBulkState extends State<DashboardDeletionByBulk> {
     if (widgetSequenceDebug) pu.printd("DashboardDeletionByBulk");
 
     areSessionsForDeletion = widget.areSessionsForDeletion;
-    print("DashboardDeletionByBulkState: initState: areSessionsForDeletion: $areSessionsForDeletion");
+    
   }
 
   @override
   void didUpdateWidget(covariant DashboardDeletionByBulk oldWidget) {
     super.didUpdateWidget(oldWidget);
-    areSessionsForDeletion = widget.areSessionsForDeletion;
-    print("DashboardDeletionByBulkState: initState: areSessionsForDeletion: $areSessionsForDeletion");
+    areSessionsForDeletion = widget.areSessionsForDeletion;   
   }
 
   @override
