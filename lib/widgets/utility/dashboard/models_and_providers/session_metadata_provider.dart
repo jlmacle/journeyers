@@ -216,7 +216,6 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
                             } )
                             .toList();
     _displayedMetadataList = selectedMetadata;
-    print("updateDisplayedMetadataListFilteringAndApplyLastSort: _displayedMetadataList: $_displayedMetadataList");
     
     // applying last sort
     switch (_lastSortUsed) {
@@ -319,17 +318,14 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
 
   // 5. CRUD FILTERING
   Future<void> updateKeywordSelection(String kw) async{
-    print("toggleKeywordsSelection: kw: $kw");
+
     if (selectedKeywordsSet.contains(kw)) 
     {
-      print("$kw removed");
       selectedKeywordsSet.remove(kw);
     }
     else {
-      print("$kw added");
       selectedKeywordsSet.add(kw);
     }
-    print("selectedKeywordsSet: $selectedKeywordsSet");
 
     // re-applying filtering
     await updateDisplayedMetadataListFilteringAndApplyLastSort();
@@ -383,15 +379,15 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
         }
         catch(e, s)
         {
-          print("_sortFilteredListByDate: exception: $e: $s");      
+          pu.printd("_sortFilteredListByDate: exception: $e: $s");      
         }  
         return 0;    
       });
 
-    if (_displayedMetadataList.isNotEmpty) print("Sorted by date:");
+    if (_displayedMetadataList.isNotEmpty) pu.printd("Sorted by date:");
     for (var item in _displayedMetadataList)
     {
-      print(item.dateISO8601);
+      pu.printd(item.dateISO8601);
     }
   }
 
@@ -407,7 +403,7 @@ class SessionMetadataProvider<T extends SessionMetadata> with ChangeNotifier {
         }
         catch(e, s)
         {
-          print("_sortCompleteListNewestFirst: exception: $e: $s");      
+          pu.printd("_sortCompleteListNewestFirst: exception: $e: $s");      
         }  
         return 0;    
       });

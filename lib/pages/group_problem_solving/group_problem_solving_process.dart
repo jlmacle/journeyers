@@ -232,7 +232,6 @@ class GPSProcessState extends State<GPSProcess> {
           if (widget.isSessionDataBeingEdited){
             await fu.deleteFile(filePath);   
           }
-          print("Previous file removal done");
           
           await fu.saveFileUsingWriteAsBytes(
             filePathWithExtension: filePath,
@@ -299,9 +298,6 @@ class GPSProcessState extends State<GPSProcess> {
         
         // Adding the metadata and storage
         await widget.providerGPS!.addOrUpdateSessionMetadata(sessionMetadata);
-      
-
-        print("Metadata added");
 
         await rtdu.saveWasSessionDataSaved(
           wasDataSaved: true,

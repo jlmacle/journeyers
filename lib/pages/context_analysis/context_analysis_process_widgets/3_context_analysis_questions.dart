@@ -212,29 +212,15 @@ class CAQuestionsState extends State<CAQuestions> {
     var formattedDate = formatter.format(now);
 
     if (isInTestEnvironment) {
-      print("\n");
-      print("\n");
-      print("isInTestEnvironment");
       // Unit testing
       // Getting the localized strings
         LocalizedTestingStrings lts = .new(context);
         formattedDate = lts.datesForTestingList[dateForTestingIndex];
-        print("formattedDate: $formattedDate");
-        print("\n");
-        print("\n");
         // index increased for next date
         dateForTestingIndex++;
         // resetting for the integration test with 20 entries
         if (dateForTestingIndex == 5) dateForTestingIndex = 0;
     }
-    else {
-      print("");
-      print("");
-      print("not in isInTestEnvironment");
-      print("");
-      print("");
-    }
-
 
     var applicationFolderPath = await rtdu.getApplicationFolderPath();
     var filePathWithExtension = path.join(
@@ -250,7 +236,6 @@ class CAQuestionsState extends State<CAQuestions> {
 
     // Saving the dashboard metadata if _fileName.isNotEmpty
     if (_fileName.isNotEmpty) {
-      print("formattedDate: $formattedDate");
       var sessionMetadata = SessionMetadataCA
       (
         title: _analysisTitle, 
@@ -262,8 +247,7 @@ class CAQuestionsState extends State<CAQuestions> {
         linkToExternalNotes: _analysisLinkToExternalNotes, 
         filePath: filePathWithExtension      
       );
-      print("after var sessionMetadata = SessionMetadataCA(: ${sessionMetadata.date}");
-
+      
       // 3. Adding the metadata and storage
       await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
     }

@@ -117,19 +117,15 @@ class DashboardPageState extends State<DashboardPage> {
 
   // Method used to update the session title
   Future<void> _sessionKeywordsUpdate(SessionMetadata sessionMetadata,Set<String> newKeywords) async {
-    print("_sessionKeywordsUpdate");
     // Getting the localized strings
     LocalizedDashboardStrings lds = .new(context);
     Set<String> previousKeywords = sessionMetadata.keywords;
-    print("previousKeywords: $previousKeywords");
-    print("newKeywords: $newKeywords");
     sessionMetadata.setKeywords(newKeywords);     
     await widget.provider?.addOrUpdateSessionMetadata(sessionMetadata);
 
     if (!mounted) return;
     // Notifying success
     bool equalSets = const SetEquality<String>().equals(previousKeywords, newKeywords);
-    print("equalSets: $equalSets");
     if (!equalSets) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -172,8 +168,7 @@ class DashboardPageState extends State<DashboardPage> {
                   _pathsOfSessionsMetadataSelectedForDeletion.add(filePath);
                 } else {
                   _pathsOfSessionsMetadataSelectedForDeletion.remove(filePath);
-                  print("SessionsListItem: after remove: _sessionsMetadataSelectedForDeletion: $_pathsOfSessionsMetadataSelectedForDeletion");
-
+                  
                 }
               });
             },
@@ -326,7 +321,6 @@ class DashboardPageState extends State<DashboardPage> {
               await widget.provider?.removeSessionMetadataWithFilePath(filePath);
               // if empty list, ca page refresh
               if (widget.provider?.completeMetadataList.isEmpty ?? true) {
-                print("widget.provider!.completeMetadataList.isEmpty");
                 var dashboardContext = "";
                 if (widget.provider is SessionMetadataProvider<SessionMetadataCA>){
                   dashboardContext = DashboardUtils.caContext;
@@ -362,21 +356,16 @@ class DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    print("DashboardPageState: build: _sessionsMetadataSelectedForDeletion: $_pathsOfSessionsMetadataSelectedForDeletion");
 
     List<SessionMetadata> filteredSortedMetadataList;
 
     if (widget.dashboardContext == DashboardUtils.caContext) {
-      print("m.displayedMetadataList.toList(): CA");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataCA> m) => m.displayedMetadataList.toList());
-      print("filteredSortedMetadataList: $filteredSortedMetadataList");
     }
     else if (widget.dashboardContext == DashboardUtils.gpsContext) {
-      print("m.displayedMetadataList.toList(): GPS");
       filteredSortedMetadataList 
           = context.select((SessionMetadataProvider<SessionMetadataGPS> m) => m.displayedMetadataList.toList());  
-      print("filteredSortedMetadataList: $filteredSortedMetadataList");  
     }
     else {
       throw Exception("Unexpected context: ->${widget.dashboardContext}<-");

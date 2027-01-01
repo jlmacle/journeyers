@@ -305,6 +305,7 @@ Future<void> main() async {
           // ───────────────────────────────────────────────────────────────────────────────
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: testGPSTitle1,
             kwsList: kwsList2Keywords,
             ideasList: ideasListAtLeastOneIdeaNeeded,
@@ -712,6 +713,7 @@ Future<void> main() async {
 
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: testGPSTitle1,
             kwsList: kwsList2Keywords,
             ideasList: ideasList2Ideas,
@@ -911,6 +913,7 @@ Future<void> main() async {
 
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: testGPSTitle1,
             kwsList: kwsList2Keywords,
             ideasList: ideasList2Ideas,
