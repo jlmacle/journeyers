@@ -82,6 +82,7 @@ class _CAKeywordsDeclarationState extends State<CAKeywordsDeclaration> {
             bottom: 0,
           ),
           child: TextField(
+            key: const Key("ca-process-keywords-textfield"),
             controller: _keywordsTec,
             decoration: InputDecoration(
               hint: Center(

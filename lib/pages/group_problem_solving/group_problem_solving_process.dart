@@ -2,9 +2,6 @@ import "dart:convert";
 import "dart:io";
 import "dart:typed_data";
 
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
-import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:material_ui/material_ui.dart" hide DateUtils;
 
 import "package:file_picker/file_picker.dart";
@@ -33,14 +30,20 @@ import "package:journeyers/utils/generic/testing/test_utils.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
 import "package:journeyers/utils/generic/text_fields/text_field_utils.dart";
 import "package:journeyers/widgets/utility/lists/new_participants_list_or_loading_page.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_gps.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_provider.dart";
 import "package:journeyers/widgets/utility/process/session_file_name_on_desktop_platforms.dart";
 import "package:journeyers/widgets/utility/process/session_file_name_on_mobile_platforms.dart";
 
 /// {@category Group problem-solving}
 /// The process for a group problem-solving.
 class GPSProcess extends StatefulWidget {
-  /// The [SessionMetadataProvider] instance.
-  final SessionMetadataProvider<SessionMetadata>? provider;
+  /// The [SessionMetadataProvider<SessionMetadataGPS>] instance.
+  final SessionMetadataProvider<SessionMetadataGPS>? providerGPS;
+
+  /// The [SessionMetadataProvider<SessionMetadataCA>] instance.
+  final SessionMetadataProvider<SessionMetadataCA>? providerCA;
   
   /// A boolean used to state if an edition is in progress.
   final bool isSessionDataBeingEdited;
@@ -65,7 +68,8 @@ class GPSProcess extends StatefulWidget {
 
   const GPSProcess({
     super.key,
-    required this.provider,
+    required this.providerGPS,
+    required this.providerCA,
     this.isSessionDataBeingEdited = false,
     this.titleWhenEdition = "",
     this.keywordsWhenEdition = const {},
@@ -101,7 +105,7 @@ class GPSProcessState extends State<GPSProcess> {
   // TextEditingController for entering a new title
   final TextEditingController _titleTec = .new();
   var titleValueAtStart = "";
-  List<Map<String, dynamic>> _previousCAMetadata = [];
+  List<SessionMetadataCA> _previousCAMetadata = [];
   var _isTitleTextFieldUnfocused = true;
 
   // ─── PARTICIPANTS IDENTIFIERS related data ───────────────────────────────────────
@@ -224,6 +228,12 @@ class GPSProcessState extends State<GPSProcess> {
             applicationFolderPath!,
             "${_fileName}.${_fileExtension}",
           );
+          //  Previous file removal if edition
+          if (widget.isSessionDataBeingEdited){
+            await fu.deleteFile(filePath);   
+          }
+          print("Previous file removal done");
+          
           await fu.saveFileUsingWriteAsBytes(
             filePathWithExtension: filePath,
             dataBytes: dataBytes,
@@ -273,46 +283,25 @@ class GPSProcessState extends State<GPSProcess> {
         );
       }
 
-      // Removing the previous metadata from the stored metadata
-      await du.deleteSpecificSessionMetadata(
-        typeOfDashboardContext: DashboardUtils.gpsContext,
-        filePathRelatedToDataToDelete: widget.filePathWhenEdition,
-      );
-
       // Save Metadata to Dashboard if file was saved successfully
       if (filePath != null) {
-        // // Date
-        // var now = DateTime.now();
-        // //.add_jm() to add this hour:minutes format: 5:08 PM
-        // var formatter = DateFormat("MMMM dd, yyyy").add_jm();
-        // var formattedDate = formatter.format(now);
-        // await du.saveDashboardMetadata(
-        //   context: context,
-        //   typeOfDashboardContext: DashboardUtils.gpsContext,
-        //   title: sessionTitle,
-        //   keywords: _currentKeywords.toList(),
-        //   formattedDate: formattedDate,
-        //   filePath: filePath,
-        // );
 
         var sessionMetadata = SessionMetadataGPS
-    (
-      title: sessionTitle, 
-      titleLowerCase: sessionTitle.toLowerCase(), 
-      keywords: _currentKeywords, 
-      // sanitizeDate to fix non-space characters issues
-      date: DateUtils.sanitizeDate(formattedDate), 
-      dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
-      filePath: filePath      
-    );
+        (
+          title: sessionTitle, 
+          titleLowerCase: sessionTitle.toLowerCase(), 
+          keywords: _currentKeywords, 
+          // sanitizeDate to fix non-space characters issues
+          date: DateUtils.sanitizeDate(formattedDate), 
+          dateISO8601: DateUtils.toIso8601(DateUtils.sanitizeDate(formattedDate)), 
+          filePath: filePath      
+        );
+        
+        // Adding the metadata and storage
+        await widget.providerGPS!.addOrUpdateSessionMetadata(sessionMetadata);
+      
 
-    // 2. Previous file removal if edition
-    if (widget.isSessionDataBeingEdited){
-      widget.provider!.removeSessionMetadataWithFilePath(filePath);  
-    }
-
-    // 3. Adding the metadata and storage
-    await widget.provider!.addOrUpdateSessionMetadata(sessionMetadata);
+        print("Metadata added");
 
         await rtdu.saveWasSessionDataSaved(
           wasDataSaved: true,
@@ -336,22 +325,20 @@ class GPSProcessState extends State<GPSProcess> {
 
   // Method used to load the context analyses metadata
   Future<void> _loadAllCAMetadata() async {
-    final allCAMetadata = await du.retrieveAllDashboardMetadata(
-      typeOfDashboardContext: DashboardUtils.caContext,
-    );
+    List<SessionMetadataCA> allCAMetadata = widget.providerCA?.completeMetadataList ?? [];
     setState(() {
-      _previousCAMetadata = List<Map<String, dynamic>>.from(allCAMetadata);
+      _previousCAMetadata = List<SessionMetadataCA>.from(allCAMetadata);
     });
   }
 
   // Method used to import a context analysis metadata
-  void _handleCAMetadataSelection(Map<String, dynamic> session) {
+  void _handleCAMetadataSelection(SessionMetadataCA session) {
     setState(() {
-      _titleTec.text = "${session[DashboardUtils.keyTitle]}";
+      _titleTec.text = session.title;
 
-      if (session["keywords"] != null) {
+      if (session.keywords.isNotEmpty) {
         _currentKeywords = Set<String>.from(
-          session[DashboardUtils.keyKeywords],
+          session.keywords,
         );
       } else {
         _currentKeywords = {};

@@ -1229,6 +1229,7 @@ Future<void> main() async {
 
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: titleForEdition,
             kwsList: keywordsListForEdition3Kws,
             ideasList: ideasListForEdition,
@@ -1477,6 +1478,7 @@ Future<void> main() async {
 
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: titleForEdition,
             kwsList: keywordsListForEdition3Kws,
             ideasList: ideasListForEdition,

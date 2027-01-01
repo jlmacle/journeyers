@@ -27,7 +27,8 @@ void main() {
           body: GPSProcess(
             dtoGPSFormWhenEdition: null,
             parentCallbackFunctionToRefreshTheGPSPage: () {}, 
-            provider: null,
+            providerGPS: null,
+            providerCA: null,
           ),
         ),
       ),

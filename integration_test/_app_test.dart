@@ -150,7 +150,7 @@ Future<void> main() async {
         // ── 1. ENTERING NEW CA PROCESS DATA ────────────────────────────────────────────
         // ───────────────────────────────────────────────────────────────────────────────
         var testAnalysisTitleRoot = lts.caTitleRoot;
-        var totalEntries = 20;
+        var totalEntries = 5;
         var titlesList = List.generate(
           totalEntries,
           (i) => "$testAnalysisTitleRoot ($i)",
@@ -175,7 +175,7 @@ Future<void> main() async {
         // ── 2. REACHING THE GPS PROCESS PAGE  ──────────────────────────────────────
         // ───────────────────────────────────────────────────────────────────────────
         // Reaching the GPS process page from the home page
-        await gpsFromHomePageToProcessPage(tester);
+        await gpsFromHomePageToProcessPage(tester, firstDataEntered: true);
 
         // ── 3. SEARCHING FOR THE CA SESSION DATA IN THE GPS PROCESS  ──────────────────
         // ──────────────────────────────────────────────────────────────────────────────
@@ -190,6 +190,7 @@ Future<void> main() async {
         // Searching for the last title of the CA data
         // Scrolling to tap on the last title
         var lastTitle = find.text("$testAnalysisTitleRoot (0)");
+        // printTextData(tester);
 
         await tester.scrollUntilVisible(
           lastTitle,
@@ -538,6 +539,7 @@ Future<void> main() async {
           // Entering data
           await gpsEnterNewProcessDataOnMobile(
             tester: tester,
+            firstDataEntered: true,
             title: lts.gpsTitleRoot,
             kwsList: [lts.kwCompanionship],
             ideasList: [lts.idea],

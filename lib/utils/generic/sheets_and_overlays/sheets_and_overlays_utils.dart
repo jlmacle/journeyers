@@ -141,8 +141,7 @@ void showEditSheet({
   Future<bool> Function({required String value}) errorTextTriggerFunction =
       placeHolderErrorTextTriggerFunctionReturningFalse,
   String? errorTextTriggerFunctionParameter,
-  required Future<void> Function(String value)?
-  onConfirmSuccessfulCallbackFunction,
+  required Future<void> Function(String value)?  onConfirmSuccessfulCallbackFunction,
   required String elevatedButtonText,
   required TextStyle elevatedButtonStyle,
 }) {

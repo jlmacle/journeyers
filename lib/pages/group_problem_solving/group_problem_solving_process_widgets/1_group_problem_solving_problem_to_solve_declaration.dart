@@ -6,6 +6,8 @@ import "package:journeyers/l10n/app_localizations.dart";
 import "package:journeyers/l10n/localized_gps_strings.dart";
 import "package:journeyers/pages/group_problem_solving/group_problem_solving_process_widgets/_group_problem_solving_externalized_variables.dart";
 import "package:journeyers/utils/generic/dev/utility_classes_import.dart";
+import "package:journeyers/widgets/utility/dashboard/models_and_providers/session_metadata_ca.dart";
+
 
 /// {@category Group problem-solving}
 /// A widget used to define the problem to solve, or to retrieve a title from previous context analyses. In the latter case, (gps) is added in suffix.
@@ -17,10 +19,10 @@ class GPSProblemToSolveDeclaration extends StatefulWidget {
   final TextEditingController sessionTitleTec;
 
   /// The data from the previous context analyses sessions (for title import).
-  final List<Map<String, dynamic>> caPreviousSessions;
+  final List<SessionMetadataCA> caPreviousSessions;
 
   /// A callback function used when a previous context analysis session data is selected.
-  final Function(Map<String, dynamic>) onSessionSelected;
+  final Function(SessionMetadataCA sessionMetadata) onSessionSelected;
 
   /// A callback function used when entering title edit mode (title tapped, or edit emoji tapped).
   final VoidCallback onTitleTapped;
@@ -119,8 +121,8 @@ class _GPSProblemToSolveDeclarationState
                     itemBuilder: (context, index) {
                       final session = widget.caPreviousSessions[index];
                       return ListTile(
-                        title: Text(session["title"]),
-                        subtitle: Text("Date: ${session["date"]}"),
+                        title: Text(session.title),
+                        subtitle: Text("Date: ${session.date}"),
                         onTap: () {
                           widget.onSessionSelected(session);
                           setState(() => _isEditMode = false);
